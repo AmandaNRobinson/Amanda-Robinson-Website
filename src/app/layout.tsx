@@ -6,6 +6,7 @@ import '@fontsource/idiqlat';
 import '@fontsource-variable/afacad-flux/wght.css';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { Analytics } from '@vercel/analytics/next';
 
 import AppShell from "./app_shell";
 import { SITE_URL, openGraphDefaults, ogLogoUrl } from "./site_metadata";
@@ -54,6 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <AppShell>{children}</AppShell>
+        <Analytics />
       </body>
     </html>
   );
