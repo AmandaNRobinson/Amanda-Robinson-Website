@@ -12,9 +12,27 @@ interface course {
     description: string;
 }
 
+// Splits items into rows of alternating length (x and x-1), capped at
+// maxPerRow, so the layout adapts automatically as courses are added or
+// removed rather than relying on hardcoded indices. Row boundaries use the
+// same even-distribution formula as word-wrap/line-balancing: this keeps
+// every row within 1 of every other row and spreads the shorter rows as
+// evenly as possible across the sequence.
+function splitIntoAlternatingRows<T>(items: T[], maxPerRow: number): T[][] {
+    if (items.length === 0) return []
+    const rowCount = Math.ceil(items.length / maxPerRow)
+    const rows: T[][] = []
+    let start = 0
+    for (let i = 0; i < rowCount; i++) {
+        const end = Math.floor((items.length * (i + 1)) / rowCount)
+        rows.push(items.slice(start, end))
+        start = end
+    }
+    return rows
+}
+
 // Matches the site's one existing responsive breakpoint (mirrors
-// projects.tsx's own useIsMobile). The alternating 1/2 row layout below is
-// mobile-only — desktop reverts to the original flat 4-then-3 split.
+// projects.tsx's own useIsMobile).
 function useIsMobile() {
     const [isMobile, setIsMobile] = useState(false)
     useEffect(() => {
@@ -41,6 +59,19 @@ const classes: course[] = [
 
 export default function Education() {
     const isMobile = useIsMobile()
+
+    // Single continuous alternating-row split of the whole course list,
+    // sliced in half (favoring the "after" group on an odd row count, so the
+    // description lands right before the middle row) to place the
+    // description — rather than recomputing two separate alternating
+    // sequences, which could fall out of step with each other.
+    const maxCoursesPerRow = isMobile ? 2 : 4
+    const courseRows = splitIntoAlternatingRows(classes, maxCoursesPerRow)
+    const rowsBeforeDescriptionCount = Math.floor(courseRows.length / 2)
+    const beforeDescriptionRows = courseRows.slice(0, rowsBeforeDescriptionCount)
+    const afterDescriptionRows = courseRows.slice(rowsBeforeDescriptionCount)
+    const coursesBeforeDescription = beforeDescriptionRows.reduce((sum, row) => sum + row.length, 0)
+
     const [hoveredCourseCode, setHoveredCourseCode] = useState<string | null>(null);
 
     const [activeCourse, setActiveCourse] = useState<course | null>(null)
@@ -97,11 +128,7 @@ export default function Education() {
     // previously open, since the box sits between the two rows and this way
     // the motion always matches which side of it you clicked on.
     const [slideDirection, setSlideDirection] = useState<'up' | 'down'>('up')
-    // Split point differs by layout: mobile's alternating 1/2 rows put the
-    // description after the first 3 courses (row of 1 + row of 2); desktop's
-    // original flat split puts it after 4. See the JSX below for the actual
-    // row grouping either way.
-    const courseRow = (c: course) => (classes.findIndex((x) => x.code === c.code) < (isMobile ? 3 : 4) ? 0 : 1)
+    const courseRow = (c: course) => (classes.findIndex((x) => x.code === c.code) < coursesBeforeDescription ? 0 : 1)
     // At the end of a slide, the outgoing element's slide-out class comes off
     // in the same instant its text updates to the new course — since it was
     // sitting off-screen, removing that class would normally itself
@@ -267,9 +294,9 @@ export default function Education() {
         }
     }, [incomingCourse])
 
-    // Renders one row of course pills — shared between the mobile alternating
-    // 1/2 grouping and desktop's original flat 4-then-3 grouping below, so
-    // the actual pill markup/handlers only live in one place.
+    // Renders one row of course pills — shared between the before- and
+    // after-description row groups below, so the actual pill markup/handlers
+    // only live in one place.
     const renderRow = (row: course[], key: React.Key) => (
         <div className={styles.row} key={key}>
             {row.map((course) => (
@@ -292,20 +319,6 @@ export default function Education() {
             ))}
         </div>
     )
-
-    // Mobile: alternating rows of 1 and 2 courses (1, 2, [description], 1, 2, 1
-    // — 7 total), description between the 2nd and 3rd rows, per request.
-    // Desktop: the original flat 4-then-3 split.
-    const beforeDescriptionRows = isMobile ? [[classes[0]], [classes[1], classes[2]]] : [classes.slice(0, 4)]
-    const afterDescriptionRows = isMobile ? [[classes[3]], [classes[4], classes[5]], [classes[6]]] : [classes.slice(4, 7)]
-
-    const MAX_COLS = isMobile ? 2 : 4
-    const startRowLength = (classes.length % 2 == 0) ? MAX_COLS : MAX_COLS - 1
-
-    const numRows = (classes.length / MAX_COLS)
-    const numRowsBeforeDesc = numRows > 1 ? Math.round(numRows / 2) : 1;
-
-
 
     return (
         <div className={styles.page}>
