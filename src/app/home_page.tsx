@@ -142,7 +142,7 @@ function OverviewSection() {
                         <h2 className={styles.sectionTitle}>Education</h2>
                         <div className={styles.bodyText}>
                             <b>Worcester Polytechnic Institute</b>
-                            <p>Expected Graduation: December 2027</p>
+                            <p>Aug 2024 &ndash; Dec 2027</p>
                             <p>B.S. Computer Science</p>
                             <p>Minor in Economics</p>
                         </div>

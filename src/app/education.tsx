@@ -357,7 +357,7 @@ export default function Education() {
                 <div className={styles.overview}>
                     <div className={styles.column}>
                         <b style={{textAlign: 'center'}}>Worcester Polytechnic Institute</b>
-                        <p style={{textAlign: 'center'}}>Expected Graduation: December 2027</p>
+                        <p style={{textAlign: 'center'}}>Aug 2024 &ndash; Dec 2027</p>
                     </div>
                     <div className={styles.column}>
                         <p>B.S. Computer Science</p>
