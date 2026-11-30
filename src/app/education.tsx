@@ -354,6 +354,11 @@ export default function Education() {
                 <h1 className={styles.heading}>Education</h1>
             </header>
             <div className={styles.upperSection}>
+                {/* Flex spacers, not plain centering — see .upperSectionSpacer
+                    in education.module.css for why these are what actually
+                    hold a floor under the gap from the title above without
+                    shifting the box on a normal, tall screen. */}
+                <div className={styles.upperSectionSpacer} aria-hidden="true" />
                 <div className={styles.overview}>
                     <div className={styles.column}>
                         <b style={{textAlign: 'center'}}>Worcester Polytechnic Institute</b>
@@ -364,6 +369,7 @@ export default function Education() {
                         <p>Minor in Economics</p>
                     </div>
                 </div>
+                <div className={styles.upperSectionSpacer} aria-hidden="true" />
             </div>
             <div className={styles.lowerSection}>
                 <h2 className={styles.subHeading}>Relevant Courses</h2>

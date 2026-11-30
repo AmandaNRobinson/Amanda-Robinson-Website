@@ -60,11 +60,26 @@
     text-align: center;
 }
 
+/* flex-direction: column + a flex:1 spacer on each side of .overview (see
+   education.tsx) — centering the box via plain align-items:center, as this
+   used to, has no way to guarantee a minimum gap above it: that just
+   balances whatever free space happens to be left over within this section,
+   so as a short viewport shrinks that free space toward 0, the gap shrinks
+   right along with it (confirmed: a flat padding-top instead held a floor,
+   but it isn't part of the space align-items balances, so it threw off the
+   normal-screen centering too, visibly nudging the box down a few pixels
+   even when there was no shortage of room). Two equal flex:1 spacers get
+   centering "for free" exactly as before (both grow equally and split any
+   surplus space down the middle — pixel-identical to the old centered
+   result whenever space is plentiful), while min-height on the spacers
+   themselves is what actually puts a floor under the gap, only taking over
+   once space gets tight enough that growth alone would push a spacer below
+   it. */
 .upperSection {
     position: relative;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
     /* min-height, not height — a fixed height here could end up shorter
        than the overview box actually needs (e.g. a short viewport, like
        with devtools docked at the bottom), and a flex child that overflows
@@ -74,16 +89,11 @@
        usual ~a-third-of-the-viewport breathing room on normal screens, but
        lets this section grow instead of clipping when it doesn't fit. */
     min-height: 32.5vh;
-    /* A floor under the gap from the title above, independent of the vh-based
-       min-height: justify-content:center only balances space WITHIN this
-       section's content box, so as the viewport (and thus min-height) shrinks
-       toward the overview box's own height, that centered space — and with it
-       the box's distance from the heading above — shrinks right along with
-       it, all the way to 0. padding-top isn't part of that centered space at
-       all (it sits outside the content box justify-content centers within),
-       so it holds the box at least this far from the title no matter how
-       short the viewport gets. */
-    padding-top: 24px;
+}
+
+.upperSectionSpacer {
+    flex: 1 1 0%;
+    min-height: 24px;
 }
 
 .overview {
@@ -336,8 +346,21 @@
     }
 
     .upperSection {
-        height: auto;
+        /* min-height (not height) on the base rule above, so it has to be
+           reset here too — height:auto alone doesn't touch it, and without
+           this reset mobile would still be held open to at least 32.5vh
+           regardless of how short the overview box actually is. */
+        min-height: auto;
         padding: 24px 0;
+    }
+
+    /* Collapses to no-ops here — mobile sizes .upperSection to its content
+       (above) with its own fixed padding doing the title-gap job directly,
+       so it has no leftover space for these to center the box within, and
+       no need for a separate floor. */
+    .upperSectionSpacer {
+        flex: 0 0 0;
+        min-height: 0;
     }
 
     .overview {
