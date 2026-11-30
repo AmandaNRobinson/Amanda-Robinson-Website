@@ -5,11 +5,24 @@ import '@fontsource/new-amsterdam';
 import '@fontsource/idiqlat';
 import '@fontsource-variable/afacad-flux/wght.css';
 
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { config } from '@fortawesome/fontawesome-svg-core';
+import '@fortawesome/fontawesome-svg-core/styles.css';
+
 import { Analytics } from '@vercel/analytics/next';
 
 import AppShell from "./app_shell";
 import { SITE_URL, openGraphDefaults, ogLogoUrl } from "./site_metadata";
+
+// By default, react-fontawesome injects its own CSS into <head> at runtime
+// (on first icon render) rather than through Next's own stylesheet handling.
+// Next's client-side navigation doesn't know that tag is in use and can tear
+// it down as part of its own CSS cleanup between routes, which is what was
+// making the sliders' icons (sliders.tsx) intermittently vanish right after
+// navigating on mobile — the icon's SVG was still there, just missing the
+// styles that make it render visibly. autoAddCss = false turns off that
+// runtime injection; the stylesheet import above instead makes it a normal
+// Next-managed import that persists across navigation.
+config.autoAddCss = false;
 
 export const metadata: Metadata = {
   // "default" is what the home page renders (unset there, so it inherits

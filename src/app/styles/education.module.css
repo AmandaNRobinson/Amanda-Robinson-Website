@@ -65,7 +65,15 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 32.5vh;
+    /* min-height, not height — a fixed height here could end up shorter
+       than the overview box actually needs (e.g. a short viewport, like
+       with devtools docked at the bottom), and a flex child that overflows
+       a fixed-height container doesn't push .lowerSection down with it: the
+       box would visually spill past this section's bottom edge and crowd
+       into "Relevant Courses" right below. min-height still reserves the
+       usual ~a-third-of-the-viewport breathing room on normal screens, but
+       lets this section grow instead of clipping when it doesn't fit. */
+    min-height: 32.5vh;
 }
 
 .overview {
@@ -100,6 +108,10 @@
     width: 100vw;
     align-items: center;
     justify-content: center;
+    /* Explicit gap from .upperSection above — previously there was none of
+       its own; the two sections only stayed apart because .upperSection's
+       height always had slack beyond the overview box's actual content. */
+    margin-top: 36px;
 }
 
 .relevantCourses {
