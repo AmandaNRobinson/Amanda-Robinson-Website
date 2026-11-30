@@ -38,17 +38,16 @@ function splitIntoAlternatingRows<T>(items: T[], maxPerRow: number): T[][] {
     // Starting the cycle with the larger row doesn't always divide the total
     // evenly — the leftover can land as two equal-length rows back to back
     // at the end (e.g. 7 items at max 2/row gives 2,1,2,1,1), which breaks
-    // the alternation right where it's most visible. Starting with the
-    // smaller row instead is preferred (it puts the peak row second rather
-    // than first, e.g. 3,4,2 for 9 items at max 4/row), and resolves that
-    // kind of repeat cleanly (1,2,1,2,1) when it would otherwise occur.
+    // the alternation right where it's most visible. When that happens,
+    // starting with the smaller row instead resolves it cleanly (1,2,1,2,1)
+    // because the same leftover lands as a single row instead of a repeat.
     const hasAdjacentRepeat = (rows: T[][]) => rows.some((row, idx) => idx > 0 && row.length === rows[idx - 1].length)
 
-    const minFirst = buildRows(false)
-    if (!hasAdjacentRepeat(minFirst)) return minFirst
-
     const maxFirst = buildRows(true)
-    return hasAdjacentRepeat(maxFirst) ? minFirst : maxFirst
+    if (!hasAdjacentRepeat(maxFirst)) return maxFirst
+
+    const minFirst = buildRows(false)
+    return hasAdjacentRepeat(minFirst) ? maxFirst : minFirst
 }
 
 // Matches the site's one existing responsive breakpoint (mirrors
