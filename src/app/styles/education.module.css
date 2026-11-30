@@ -60,40 +60,27 @@
     text-align: center;
 }
 
-/* flex-direction: column + a flex:1 spacer on each side of .overview (see
-   education.tsx) — centering the box via plain align-items:center, as this
-   used to, has no way to guarantee a minimum gap above it: that just
-   balances whatever free space happens to be left over within this section,
-   so as a short viewport shrinks that free space toward 0, the gap shrinks
-   right along with it (confirmed: a flat padding-top instead held a floor,
-   but it isn't part of the space align-items balances, so it threw off the
-   normal-screen centering too, visibly nudging the box down a few pixels
-   even when there was no shortage of room). Two equal flex:1 spacers get
-   centering "for free" exactly as before (both grow equally and split any
-   surplus space down the middle — pixel-identical to the old centered
-   result whenever space is plentiful), while min-height on the spacers
-   themselves is what actually puts a floor under the gap, only taking over
-   once space gets tight enough that growth alone would push a spacer below
-   it. */
+/* Both the vh-based min-height this used to have AND the flex-spacer
+   centering that replaced it tied the gaps around .overview to how tall the
+   viewport happens to be — on a normal screen that's vh-proportional space,
+   which grows right along with viewport height, not a fixed amount; that
+   read as "the spacing keeps changing" even when nothing was actually
+   broken, and on a short-but-not-mobile viewport (devtools docked at the
+   bottom, say) it meant a second, independent source of gap stacking on top
+   of .lowerSection's own fixed margin-top below, which could add up to a
+   much bigger bottom gap than intended. Sized to content with a fixed
+   padding-top instead — the same approach mobile below already used — keeps
+   both the title-to-box gap AND the box-to-"Relevant Courses" gap (the
+   latter entirely via .lowerSection's margin-top now, with no more
+   vh-driven space of its own underneath to stack with it) at one constant
+   value regardless of viewport HEIGHT; only an actually small viewport
+   WIDTH (the mobile media query below) gets its own separate fixed value. */
 .upperSection {
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
-    /* min-height, not height — a fixed height here could end up shorter
-       than the overview box actually needs (e.g. a short viewport, like
-       with devtools docked at the bottom), and a flex child that overflows
-       a fixed-height container doesn't push .lowerSection down with it: the
-       box would visually spill past this section's bottom edge and crowd
-       into "Relevant Courses" right below. min-height still reserves the
-       usual ~a-third-of-the-viewport breathing room on normal screens, but
-       lets this section grow instead of clipping when it doesn't fit. */
-    min-height: 32.5vh;
-}
-
-.upperSectionSpacer {
-    flex: 1 1 0%;
-    min-height: 24px;
+    padding-top: 24px;
 }
 
 .overview {
@@ -346,21 +333,7 @@
     }
 
     .upperSection {
-        /* min-height (not height) on the base rule above, so it has to be
-           reset here too — height:auto alone doesn't touch it, and without
-           this reset mobile would still be held open to at least 32.5vh
-           regardless of how short the overview box actually is. */
-        min-height: auto;
         padding: 24px 0;
-    }
-
-    /* Collapses to no-ops here — mobile sizes .upperSection to its content
-       (above) with its own fixed padding doing the title-gap job directly,
-       so it has no leftover space for these to center the box within, and
-       no need for a separate floor. */
-    .upperSectionSpacer {
-        flex: 0 0 0;
-        min-height: 0;
     }
 
     .overview {
