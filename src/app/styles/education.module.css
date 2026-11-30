@@ -64,7 +64,7 @@
     /* Explicit — this is an <h2> now (was a <span>), and h2's UA-default
        bold would otherwise change its appearance. */
     font-weight: 400;
-    color: #FFB8B9;
+    color: #FED2D2;
     text-align: center;
 }
 
