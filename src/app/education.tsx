@@ -12,42 +12,97 @@ interface course {
     description: string;
 }
 
-// Splits items into rows that cycle between maxPerRow and maxPerRow - 1,
-// giving the honeycomb-style staggered look (each row offset from the one
-// above/below it) for however many items are in the array, rather than
-// relying on hardcoded indices. Unlike evenly redistributing the total
-// across the fewest possible rows, cycling the two sizes row-by-row keeps
-// the alternation going even when the item count would otherwise divide
-// evenly into uniform rows.
-function splitIntoAlternatingRows<T>(items: T[], maxPerRow: number): T[][] {
-    if (maxPerRow <= 1) return items.map((item) => [item])
+// A strictly alternating row-length sequence (every row is maxPerRow or
+// maxPerRow - 1, no two adjacent rows equal) can only read the same
+// backwards as forwards when it has an odd number of rows — an even-length
+// alternating sequence always starts and ends on different values. So a
+// true palindrome has to be searched for rather than produced by simply
+// cycling the two sizes; this tries two shapes of odd-length palindrome
+// that can exactly cover `total` items without exceeding maxPerRow:
+//   - a plain back-and-forth between two sizes, e.g. 1,2,1,2,1
+//   - a single-peak "pyramid" that climbs then descends by 1 each row,
+//     e.g. 1,2,3,2,1 — needed for totals the first shape can't hit exactly
+//     (9 items at 4/row max is exactly this case)
+// Returns null if no such exact, odd-length fit exists within maxPerRow.
+function findSymmetricRowSizes(total: number, maxPerRow: number): number[] | null {
+    let backAndForth: number[] | null = null
+    for (let rows = 1; rows <= 2 * maxPerRow + 3; rows += 2) {
+        if (rows === 1) {
+            if (total >= 1 && total <= maxPerRow) backAndForth = [total]
+            break
+        }
+        const majorityCount = (rows + 1) / 2
+        const minorityCount = (rows - 1) / 2
+        for (let x = 2; x <= maxPerRow; x++) {
+            if (majorityCount * x + minorityCount * (x - 1) === total) {
+                backAndForth = Array.from({length: rows}, (_, i) => (i % 2 === 0 ? x : x - 1))
+                break
+            }
+            if (majorityCount * (x - 1) + minorityCount * x === total) {
+                backAndForth = Array.from({length: rows}, (_, i) => (i % 2 === 0 ? x - 1 : x))
+                break
+            }
+        }
+        if (backAndForth) break
+    }
 
-    const buildRows = (startWithMax: boolean): T[][] => {
-        const rows: T[][] = []
+    let pyramid: number[] | null = null
+    for (let k = 0; k <= maxPerRow - 1; k++) {
+        const rows = 2 * k + 1
+        const numerator = total + k * (k + 1)
+        if (numerator % rows !== 0) continue
+        const peak = numerator / rows
+        if (peak < 1 || peak > maxPerRow || peak - k < 1) continue
+        pyramid = Array.from({length: rows}, (_, i) => peak - Math.abs(i - k))
+        break
+    }
+
+    if (backAndForth && pyramid) return backAndForth.length <= pyramid.length ? backAndForth : pyramid
+    return backAndForth ?? pyramid
+}
+
+// Falls back to a non-symmetric alternation when no exact palindrome fits
+// (e.g. 9 items at 2/row max): cycles maxPerRow/maxPerRow - 1 row by row,
+// starting with whichever size avoids leaving two equal-length rows back to
+// back at the end.
+function alternatingRowSizesFallback(total: number, maxPerRow: number): number[] {
+    const buildRows = (startWithMax: boolean): number[] => {
+        const rowSizes: number[] = []
         let i = 0
         let useMax = startWithMax
-        while (i < items.length) {
-            const rowSize = Math.min(useMax ? maxPerRow : maxPerRow - 1, items.length - i)
-            rows.push(items.slice(i, i + rowSize))
+        while (i < total) {
+            const rowSize = Math.min(useMax ? maxPerRow : maxPerRow - 1, total - i)
+            rowSizes.push(rowSize)
             i += rowSize
             useMax = !useMax
         }
-        return rows
+        return rowSizes
     }
-
-    // Starting the cycle with the larger row doesn't always divide the total
-    // evenly — the leftover can land as two equal-length rows back to back
-    // at the end (e.g. 7 items at max 2/row gives 2,1,2,1,1), which breaks
-    // the alternation right where it's most visible. When that happens,
-    // starting with the smaller row instead resolves it cleanly (1,2,1,2,1)
-    // because the same leftover lands as a single row instead of a repeat.
-    const hasAdjacentRepeat = (rows: T[][]) => rows.some((row, idx) => idx > 0 && row.length === rows[idx - 1].length)
+    const hasAdjacentRepeat = (rowSizes: number[]) => rowSizes.some((size, idx) => idx > 0 && size === rowSizes[idx - 1])
 
     const maxFirst = buildRows(true)
     if (!hasAdjacentRepeat(maxFirst)) return maxFirst
 
     const minFirst = buildRows(false)
     return hasAdjacentRepeat(minFirst) ? maxFirst : minFirst
+}
+
+// Splits items into rows of alternating length (maxPerRow / maxPerRow - 1),
+// preferring an arrangement that's symmetric front-to-back whenever one
+// exactly fits, so the layout adapts to however many items are in the array
+// rather than relying on hardcoded indices.
+function splitIntoAlternatingRows<T>(items: T[], maxPerRow: number): T[][] {
+    if (maxPerRow <= 1) return items.map((item) => [item])
+
+    const sizes = findSymmetricRowSizes(items.length, maxPerRow) ?? alternatingRowSizesFallback(items.length, maxPerRow)
+
+    const rows: T[][] = []
+    let i = 0
+    for (const size of sizes) {
+        rows.push(items.slice(i, i + size))
+        i += size
+    }
+    return rows
 }
 
 // Matches the site's one existing responsive breakpoint (mirrors
