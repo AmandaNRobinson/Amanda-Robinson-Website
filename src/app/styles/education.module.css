@@ -1,5 +1,13 @@
 .page {
     position: relative;
+    /* Kept at a full viewport tall on purpose (per request) — the footer
+       sitting flush against short content on a tall screen read as more
+       "broken-looking" than some empty space below the content does. Now
+       that every gap on this page is a fixed pixel amount rather than
+       vh-based, total content height no longer scales with the viewport at
+       all, so this can't ever be a perfect match for every viewport height;
+       the gaps/section sizes below are deliberately generous so there's
+       less of a gap to begin with on a typical screen. */
     min-height: 100vh;
     width: 100vw;
     display: flex;
@@ -80,7 +88,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding-top: 24px;
+    padding-top: 48px;
 }
 
 .overview {
@@ -88,9 +96,9 @@
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    
+
     width: 60vw;
-    padding: 32px 24px;
+    padding: 40px 24px;
     border-radius: 32px;
 
     background-color: #FFE8BA;
@@ -118,18 +126,18 @@
     /* Explicit gap from .upperSection above — previously there was none of
        its own; the two sections only stayed apart because .upperSection's
        height always had slack beyond the overview box's actual content. */
-    margin-top: 36px;
+    margin-top: 56px;
 }
 
 .relevantCourses {
-    margin: 44px 0;
+    margin: 56px 0;
     position: relative;
     display: flex;
     flex-direction: column;
     font-size: 24px;
     font-weight: 500;
 
-    gap: 36px;
+    gap: 44px;
 
     width: 80vw;
 
