@@ -218,7 +218,8 @@
        collapse-to-0 toggle below still animates smoothly). Only applied on
        desktop — mobile's own height:auto + min-height rule further down
        already has no clipping problem of its own, so it's left alone. */
-    background-color: #FDC5C4;
+    /* background-color: #FDC5C4; */
+    background-color: #fed2d2;
     /* color: #6E71B0; */
     color: var(--main-blue);
     /* font-size: 20px; */
@@ -257,6 +258,14 @@
     flex: 1;
     justify-content: center;
     cursor: pointer;
+}
+
+.projectClosed:hover {
+    flex: 1.25;
+}
+
+.projectClosed:hover .projectTitle {
+    font-size: 34px;
 }
 
 .projectClosed .projectTitle {
@@ -321,7 +330,8 @@
 .openTitle:hover {
     /* color: var(--main-beige); */
     /* color: #FFB8B9; */
-    color: #B4CAC1;
+    /* color: #B4CAC1; */
+    color: #FFC7C7;
     cursor: pointer;
 }
 
@@ -340,7 +350,7 @@
     color: var(--main-dark);
 } */
 
-.intervle .openTitle:hover {
+/* .intervle .openTitle:hover {
     color: #464974;
 }
 
@@ -350,7 +360,7 @@
 
 .heatmap .openTitle:hover {
     color: #9CB9AD;
-}
+} */
 
 .preview {
     width: 600px;
