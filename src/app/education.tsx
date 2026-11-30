@@ -18,20 +18,36 @@ interface course {
 // relying on hardcoded indices. Unlike evenly redistributing the total
 // across the fewest possible rows, cycling the two sizes row-by-row keeps
 // the alternation going even when the item count would otherwise divide
-// evenly into uniform rows. The final row just takes whatever's left, which
-// can occasionally fall short of maxPerRow - 1 if there's a leftover tail.
+// evenly into uniform rows.
 function splitIntoAlternatingRows<T>(items: T[], maxPerRow: number): T[][] {
     if (maxPerRow <= 1) return items.map((item) => [item])
-    const rows: T[][] = []
-    let i = 0
-    let useMax = true
-    while (i < items.length) {
-        const rowSize = Math.min(useMax ? maxPerRow : maxPerRow - 1, items.length - i)
-        rows.push(items.slice(i, i + rowSize))
-        i += rowSize
-        useMax = !useMax
+
+    const buildRows = (startWithMax: boolean): T[][] => {
+        const rows: T[][] = []
+        let i = 0
+        let useMax = startWithMax
+        while (i < items.length) {
+            const rowSize = Math.min(useMax ? maxPerRow : maxPerRow - 1, items.length - i)
+            rows.push(items.slice(i, i + rowSize))
+            i += rowSize
+            useMax = !useMax
+        }
+        return rows
     }
-    return rows
+
+    // Starting the cycle with the larger row doesn't always divide the total
+    // evenly — the leftover can land as two equal-length rows back to back
+    // at the end (e.g. 7 items at max 2/row gives 2,1,2,1,1), which breaks
+    // the alternation right where it's most visible. When that happens,
+    // starting with the smaller row instead resolves it cleanly (1,2,1,2,1)
+    // because the same leftover lands as a single row instead of a repeat.
+    const hasAdjacentRepeat = (rows: T[][]) => rows.some((row, idx) => idx > 0 && row.length === rows[idx - 1].length)
+
+    const maxFirst = buildRows(true)
+    if (!hasAdjacentRepeat(maxFirst)) return maxFirst
+
+    const minFirst = buildRows(false)
+    return hasAdjacentRepeat(minFirst) ? maxFirst : minFirst
 }
 
 // Matches the site's one existing responsive breakpoint (mirrors
