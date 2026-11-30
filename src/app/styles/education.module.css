@@ -74,6 +74,16 @@
        usual ~a-third-of-the-viewport breathing room on normal screens, but
        lets this section grow instead of clipping when it doesn't fit. */
     min-height: 32.5vh;
+    /* A floor under the gap from the title above, independent of the vh-based
+       min-height: justify-content:center only balances space WITHIN this
+       section's content box, so as the viewport (and thus min-height) shrinks
+       toward the overview box's own height, that centered space — and with it
+       the box's distance from the heading above — shrinks right along with
+       it, all the way to 0. padding-top isn't part of that centered space at
+       all (it sits outside the content box justify-content centers within),
+       so it holds the box at least this far from the title no matter how
+       short the viewport gets. */
+    padding-top: 24px;
 }
 
 .overview {
