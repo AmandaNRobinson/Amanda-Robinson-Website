@@ -12,21 +12,24 @@ interface course {
     description: string;
 }
 
-// Splits items into rows of alternating length (x and x-1), capped at
-// maxPerRow, so the layout adapts automatically as courses are added or
-// removed rather than relying on hardcoded indices. Row boundaries use the
-// same even-distribution formula as word-wrap/line-balancing: this keeps
-// every row within 1 of every other row and spreads the shorter rows as
-// evenly as possible across the sequence.
+// Splits items into rows that cycle between maxPerRow and maxPerRow - 1,
+// giving the honeycomb-style staggered look (each row offset from the one
+// above/below it) for however many items are in the array, rather than
+// relying on hardcoded indices. Unlike evenly redistributing the total
+// across the fewest possible rows, cycling the two sizes row-by-row keeps
+// the alternation going even when the item count would otherwise divide
+// evenly into uniform rows. The final row just takes whatever's left, which
+// can occasionally fall short of maxPerRow - 1 if there's a leftover tail.
 function splitIntoAlternatingRows<T>(items: T[], maxPerRow: number): T[][] {
-    if (items.length === 0) return []
-    const rowCount = Math.ceil(items.length / maxPerRow)
+    if (maxPerRow <= 1) return items.map((item) => [item])
     const rows: T[][] = []
-    let start = 0
-    for (let i = 0; i < rowCount; i++) {
-        const end = Math.floor((items.length * (i + 1)) / rowCount)
-        rows.push(items.slice(start, end))
-        start = end
+    let i = 0
+    let useMax = true
+    while (i < items.length) {
+        const rowSize = Math.min(useMax ? maxPerRow : maxPerRow - 1, items.length - i)
+        rows.push(items.slice(i, i + rowSize))
+        i += rowSize
+        useMax = !useMax
     }
     return rows
 }
