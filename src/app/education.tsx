@@ -1,9 +1,10 @@
 'use client'
 
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import React, { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import styles from './styles/education.module.css'
 import { TintedVector } from './mask_functions'
+import { EducationCoursesInteractedContext } from './app_shell'
 
 interface course {
     title: string;
@@ -112,14 +113,12 @@ export default function Education() {
         }
     }
 
-    // Tracks whether the user has ever hovered, focused, or clicked any
-    // course pill — gates the first pill's ripple hint (see .courseRipple in
-    // the course div below), same idea as sliders.tsx's neverHovered/
-    // shouldBounce for the homepage slider bounce.
-    const [hasInteractedWithCourses, setHasInteractedWithCourses] = useState(false)
-    const markCoursesInteracted = () => {
-        if (!hasInteractedWithCourses) setHasInteractedWithCourses(true)
-    }
+    // Whether the first course pill's ripple hint (see .courseRipple below)
+    // should be suppressed — lifted up into AppShell and read via context
+    // rather than local state, so it survives education.tsx remounting on
+    // every navigation away and back (same reason AppIntroContext lives
+    // there), while still resetting on an actual page reload.
+    const { hasInteracted: hasInteractedWithCourses, markInteracted: markCoursesInteracted } = useContext(EducationCoursesInteractedContext)
 
     // .course is a plain <div> with no native keyboard support of its own —
     // same fix as projects.tsx's .project: role="button" + tabIndex make it

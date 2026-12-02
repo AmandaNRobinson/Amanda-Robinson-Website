@@ -18,6 +18,20 @@ export interface AppStateTypes {
 // since {children} is opaque and can't otherwise receive a prop from here.
 export const AppIntroContext = createContext(false)
 
+// Whether the user has ever hovered, focused, or clicked a course pill on
+// the education page — gates that page's first-pill ripple hint the same
+// way neverHovered/shouldBounce above gates the slider bounce. Lived here
+// (rather than as local state in education.tsx) for the same reason
+// AppIntroContext does: the <div key={pathname}> wrapper below remounts
+// education.tsx on every navigation away and back, so state living there
+// would forget the interaction each time; state living in AppShell itself
+// survives that remount, while still resetting on an actual page reload
+// (unlike sessionStorage, which would survive that too).
+export const EducationCoursesInteractedContext = createContext<{
+    hasInteracted: boolean;
+    markInteracted: () => void;
+}>({ hasInteracted: false, markInteracted: () => {} })
+
 export default function AppShell({ children }: { children: React.ReactNode }) {
     const [neverHovered, setNeverHovered] = useState(true)
     const pathname = usePathname()
@@ -26,6 +40,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         neverHovered,
         setNeverHovered,
         pathname
+    }
+
+    const [hasInteractedWithCourses, setHasInteractedWithCourses] = useState(false)
+    const educationCoursesInteracted = {
+        hasInteracted: hasInteractedWithCourses,
+        markInteracted: () => setHasInteractedWithCourses(true)
     }
 
     // hasShownIntroRef tracks "ever shown, this session" without triggering a
@@ -70,14 +90,16 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 chrome are separate top-level landmarks, not part of it. */}
             <main className={styles.main}>
                 <AppIntroContext.Provider value={playIntro}>
-                    {/* key={pathname} forces this wrapper (and so its fade-in
-                        animation) to remount on every navigation — a plain,
-                        unkeyed wrapper would only ever play the animation once,
-                        since the wrapper element itself persists across
-                        navigation even though {children} underneath it swaps. */}
-                    <div key={pathname} className={styles.pageFadeIn}>
-                        {children}
-                    </div>
+                    <EducationCoursesInteractedContext.Provider value={educationCoursesInteracted}>
+                        {/* key={pathname} forces this wrapper (and so its fade-in
+                            animation) to remount on every navigation — a plain,
+                            unkeyed wrapper would only ever play the animation once,
+                            since the wrapper element itself persists across
+                            navigation even though {children} underneath it swaps. */}
+                        <div key={pathname} className={styles.pageFadeIn}>
+                            {children}
+                        </div>
+                    </EducationCoursesInteractedContext.Provider>
                 </AppIntroContext.Provider>
             </main>
             <div className={playIntro ? styles.sliderFadeIn : undefined}>
