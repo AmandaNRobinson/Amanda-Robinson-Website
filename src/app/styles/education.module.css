@@ -190,7 +190,7 @@
   background-color: #8286B7;
   z-index: -1; /* Places ripple behind the button */
   pointer-events: none; /* Prevents ripple from blocking clicks */
-  animation: ripple 3s infinite ease-out;
+  animation: ripple 3s 1.5s infinite ease-out;
 }
 
 @keyframes ripple {
