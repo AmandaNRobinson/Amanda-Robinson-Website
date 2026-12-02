@@ -112,6 +112,15 @@ export default function Education() {
         }
     }
 
+    // Tracks whether the user has ever hovered, focused, or clicked any
+    // course pill — gates the first pill's ripple hint (see .courseRipple in
+    // the course div below), same idea as sliders.tsx's neverHovered/
+    // shouldBounce for the homepage slider bounce.
+    const [hasInteractedWithCourses, setHasInteractedWithCourses] = useState(false)
+    const markCoursesInteracted = () => {
+        if (!hasInteractedWithCourses) setHasInteractedWithCourses(true)
+    }
+
     // .course is a plain <div> with no native keyboard support of its own —
     // same fix as projects.tsx's .project: role="button" + tabIndex make it
     // a real Tab stop, this handles the Enter/Space a native <button> would.
@@ -123,6 +132,7 @@ export default function Education() {
         if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault()
             changeActiveCourse(targetCourse)
+            markCoursesInteracted()
         }
     }
 
@@ -329,12 +339,12 @@ export default function Education() {
             {row.map((course) => (
                 <div
                     key={course.code}
-                    className={styles.course}
-                    onMouseEnter={() => setHoveredCourseCode(course.code)}
+                    className={`${styles.course} ${!hasInteractedWithCourses && course.code === classes[0].code ? styles.courseRipple : ''}`}
+                    onMouseEnter={() => { setHoveredCourseCode(course.code); markCoursesInteracted() }}
                     onMouseLeave={() => setHoveredCourseCode(null)}
-                    onFocus={(e) => e.target === e.currentTarget && setHoveredCourseCode(course.code)}
+                    onFocus={(e) => { if (e.target === e.currentTarget) { setHoveredCourseCode(course.code); markCoursesInteracted() } }}
                     onBlur={(e) => e.target === e.currentTarget && setHoveredCourseCode(null)}
-                    onClick={() => changeActiveCourse(course)}
+                    onClick={() => { changeActiveCourse(course); markCoursesInteracted() }}
                     onKeyDown={handleCourseKeyDown(course)}
                     role="button"
                     tabIndex={0}
