@@ -68,8 +68,8 @@ function useMeasuredHeight<T extends HTMLElement>(cssVar: string) {
 const overviewBackgrounds: {src: string, maskSize: string}[] = [
         { src: "/masks/Green-Memphis.svg", maskSize: "60%" },
         { src: "/masks/Red-Squiggles.svg", maskSize: "75%" },
-        { src: "/masks/Yellow-Memphis.svg", maskSize: "75%" },
-        { src: "/masks/Blue-Squiggles.svg", maskSize: "50%" }
+        { src: "/masks/Yellow-Memphis.svg", maskSize: "80%" },
+        { src: "/masks/Blue-Squiggles.svg", maskSize: "45%" }
     ]
 
 function OverviewSection() {
