@@ -308,7 +308,7 @@ export default function Projects() {
 
     return (
         <div className={styles.page}>
-            <TintedVector src="/masks/Red-Squiggles.svg" color='#FDBCBB' width='100vw' height='100vh' maskSize='cover' className={styles.projectsBackground}/>
+            <TintedVector src="/masks/Red-Squiggles.svg" color='#FDBCBB' width='100vw' height='100vh' maskSize='80%' repeat className={styles.projectsBackground}/>
             <header>
                 <h1 className={styles.heading}>Projects</h1>
             </header>

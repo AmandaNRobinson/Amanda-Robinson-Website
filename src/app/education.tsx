@@ -358,7 +358,7 @@ export default function Education() {
 
     return (
         <div className={styles.page}>
-            <TintedVector src="/masks/Blue-Squiggles.svg" color='#61659B' width='100vw' height='100vh' repeat="y" maskSize='cover' className={styles.educationBackground}/>
+            <TintedVector src="/masks/Blue-Squiggles.svg" color='#61659B' width='100vw' height='100vh' repeat maskSize='75%' className={styles.educationBackground}/>
             <header>
                 <h1 className={styles.heading}>Education</h1>
             </header>

@@ -14,7 +14,7 @@ export default function Experience() {
                 lot to fill this usually-wide box, reading as too zoomed in.
                 An explicit, smaller "Wpx Hpx" tile + repeat tiles it instead,
                 still with zero gaps, just visibly smaller/calmer. */}
-            <TintedVector src="/masks/Green-Memphis.svg" color='#79A090' width='100vw' height='100vh' maskSize="1004px 500px" repeat className={styles.experienceBackground}/>
+            <TintedVector src="/masks/Green-Memphis.svg" color='#79A090' width='100vw' height='100vh' maskSize="60%" repeat className={styles.experienceBackground}/>
             <header>
                 <h1 className={styles.heading}>Work Experience</h1>
             </header>

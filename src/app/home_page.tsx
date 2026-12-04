@@ -3,7 +3,7 @@ import React, { useContext, useEffect, useLayoutEffect, useRef, useState } from 
 import Image from 'next/image'
 
 import styles from './styles/home_page.module.css'
-import { clipToShape, TintedVector } from './mask_functions'
+import { TintedVector } from './mask_functions'
 import { GreenOrb, RedOrb, YellowOrb, BlueOrb } from './sliders'
 import { AppIntroContext } from './app_shell'
 
@@ -65,9 +65,22 @@ function useMeasuredHeight<T extends HTMLElement>(cssVar: string) {
     return ref
 }
 
+const overviewBackgrounds: {src: string, maskSize: string}[] = [
+        { src: "/masks/Green-Memphis.svg", maskSize: "60%" },
+        { src: "/masks/Red-Squiggles.svg", maskSize: "75%" },
+        { src: "/masks/Yellow-Memphis.svg", maskSize: "75%" },
+        { src: "/masks/Blue-Squiggles.svg", maskSize: "50%" }
+    ]
+
 function OverviewSection() {
     const contentRef = useScaleToFit<HTMLDivElement>('--overview-scale')
     const overviewRef = useMeasuredHeight<HTMLDivElement>('--overview-real-height')
+
+    const [background, setBackground] = useState(0)
+
+    const changeBackground = () => {
+        setBackground((background + 1) % 4);
+    }
 
     return (
         <div className={styles.overview} ref={overviewRef}>
@@ -83,13 +96,13 @@ function OverviewSection() {
                 repeat tiles it instead of cropping a single oversized
                 instance — still zero gaps (repeat covers infinitely in both
                 directions), just a visibly smaller, calmer repeat. */}
-            <TintedVector src="/masks/Green-Memphis.svg" color='#D4D5E9' width='100vw' height='calc(100vh + 36px)' maskSize="1004px 500px" repeat className={styles.overviewBackground}/>
+            <TintedVector src={overviewBackgrounds[background].src} color='#D4D5E9' width='100vw' height='calc(100vh + 36px)' maskSize={overviewBackgrounds[background].maskSize} repeat className={styles.overviewBackground}/>
             <div className={styles.overviewContent} ref={contentRef}>
                 <div className={styles.upperSection}>
                     <div className={styles.blurb}>
                         <p>Hi! I&#39;m Amanda. I build things that make people&#39;s lives easier. I am energized by untangling complex problems and turning creative ideas into technology people can actually use.</p>
                     </div>
-                    <div className={styles.headshotContainer}>
+                    <div className={styles.headshotContainer} onClick={changeBackground}>
                         {/* Explicit width/height (the source file's real
                             2401x3600) instead of fill — fill's own
                             object-fit:cover would re-crop against this
