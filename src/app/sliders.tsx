@@ -493,7 +493,7 @@ export function YellowSlider({width, height, className, style, strokeWidth, slid
         </div>
     )
 
-    return Slider(width, height, rect, orb, "left", strokeSize, {labelText: isActive ? "Home" : "About Me", labelStyle: {fontFamily: "var(--font-idiqlat)", color: "#E95355", backgroundColor: colors.label}}, sliderClassName, sliderStyle, isActive ? "/" : ownHref, icon, isOpen, setIsOpen, sliderRef, "right")
+    return Slider(width, height, rect, orb, "left", strokeSize, {labelText: isActive ? "Home" : "About Me", labelStyle: {fontFamily: "var(--font-idiqlat)", color: colors.mask, backgroundColor: colors.label}}, sliderClassName, sliderStyle, isActive ? "/" : ownHref, icon, isOpen, setIsOpen, sliderRef, "right")
 }
 
 export function GreenSlider({width, height, className, style, strokeWidth, sliderClassName, sliderStyle, pathname}: SliderProps) {
