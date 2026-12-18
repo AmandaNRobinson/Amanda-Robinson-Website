@@ -260,7 +260,7 @@
    shrinking for up to another 300ms after the text has already settled
    into place, which reads as the bottom padding "catching up" late. */
 .courseDescriptionSliding {
-    transition: height 0.7s;
+    transition: height var(--slide-duration);
 }
 
 .courseDescriptionInner {
@@ -314,7 +314,11 @@
 }
 
 .courseDescriptionText {
-    transition: transform 0.8s ease;
+    /* flow-root keeps child margins (the <h3>/<p> inside) inside this
+       element, so the in-flow outgoing layer and the absolutely positioned
+       incoming layer measure and render their content identically. */
+    display: flow-root;
+    transition: transform var(--slide-duration) ease;
 }
 
 /* translateY(var(--slide-distance)), not translateY(100%) — see
@@ -394,6 +398,8 @@
         flex-direction: column;
         width: 90vw;
         padding: 24px 20px;
+
+        font-size: 20px;
     }
 
     .column {

@@ -220,6 +220,19 @@ function renderProjects(projects: project[]) {
 // there's a 10th course (10 also lands on clean row sizes).
 const VISIBLE_COURSE_COUNT = 7
 
+// One duration shared by the text slide, the box's height change during a
+// switch, and the timer that settles the swap — exposed to CSS as
+// --slide-duration so they can never drift out of step with each other.
+const SLIDE_MS = 700
+// Constant space kept between the outgoing and incoming text blocks for the
+// whole slide.
+const SLIDE_GAP_PX = 40
+
+// Plain course descriptions get their own <p>; project write-ups are block
+// content (<h3>, <ul>), so the wrapping layer itself has to be a <div>.
+const renderCourseContent = (c: course | null) =>
+    c ? (c.projects ? renderProjects(c.projects) : <p>{c.description}</p>) : null
+
 export default function Education() {
     const isMobile = useIsMobile()
 
@@ -354,26 +367,12 @@ export default function Education() {
                 settleImmediately(prevActiveCourse)
             }
             setSlideDirection(courseRow(activeCourse) === 1 ? 'up' : 'down')
-            // Seeds a real (nonzero) starting distance for the incoming
-            // layer's very first mount below. Without this, on the FIRST
-            // switch of a page load slideDistance is still its initial 0 —
-            // the incomingCourse-keyed layout effect that normally computes
-            // it hasn't run yet, since incomingCourse has never been
-            // non-null before now — so the incoming element mounts reading
-            // --slide-distance: 0px, i.e. already in its settled position,
-            // and the slide collapses into an instant overlap instead of
-            // animating in. Every later switch already carries over a real
-            // value left from the previous one, which is exactly why this
-            // only ever shows up on the first switch. measuredHeight (the
-            // currently displayed/outgoing course's own already-measured
-            // height) is a reasonable stand-in — the effect below
-            // immediately refines it to the real max(outgoing, incoming)
-            // distance before this paints.
-            setSlideDistance(measuredHeight)
             setIncomingCourse(activeCourse)
             setSlideSettled(false)
             inFlightRef.current = true
-            const endTimer = window.setTimeout(() => settleImmediately(activeCourse), 700)
+            // Small buffer past SLIDE_MS so the transitions have fully
+            // landed before the layers are swapped.
+            const endTimer = window.setTimeout(() => settleImmediately(activeCourse), SLIDE_MS + 30)
             pendingTimersRef.current.endTimer = endTimer
             return () => {
                 clearTimeout(endTimer)
@@ -418,52 +417,54 @@ export default function Education() {
         return () => window.removeEventListener('resize', remeasure)
     }, [])
 
-    // Triggers the incoming layer's slide-in, and — just as importantly —
-    // re-measures the box's target height against the INCOMING course right
-    // away, so the box starts resizing in parallel with the slide instead of
-    // waiting for it to finish (the displayedCourse-keyed effect above only
-    // fires once the swap completes, ~700ms later, which made the resize
-    // read as a late, disconnected snap rather than part of one continuous
-    // motion). Reading incomingRef's scrollHeight here does double duty: it
-    // gives the new target height, and (just like reading offsetHeight
-    // would) forces the synchronous layout flush needed to lock in the
-    // incoming element's off-screen starting position as a real committed
-    // state before slideSettled flips it — without that, the browser might
-    // never actually commit that starting position before jumping to the
-    // settled one, so the slide wouldn't visibly play at all.
-    // How far the outgoing/incoming text layers translate — see slideDistance
-    // below for why this has to be one shared, JS-computed pixel value
-    // rather than each layer just using its own translateY(100%).
-    const [slideDistance, setSlideDistance] = useState(0)
-    const incomingRef = useRef<HTMLParagraphElement>(null)
+    // Starts a slide once the incoming layer has mounted (off-screen, via
+    // its enterFrom class). Both layers translate by one shared distance so
+    // they move in lockstep, and that distance is chosen so the gap between
+    // them stays exactly SLIDE_GAP_PX the whole way:
+    //   - 'up' (incoming from below): the outgoing block leads, so the
+    //     distance is its height + gap.
+    //   - 'down' (incoming from above): the incoming block leads, so the
+    //     distance is its height + gap.
+    // --slide-distance is written straight onto the DOM (not through React
+    // state/style) and then layout is flushed, so the incoming layer's
+    // starting position is committed with the CORRECT distance before
+    // slideSettled flips it. Going through state would let the browser
+    // record the start position with a stale value, which is what made the
+    // layers overlap or drift apart.
+    // The box's target height is re-measured against the incoming course
+    // here too, so the box resizes in parallel with the slide.
+    const incomingRef = useRef<HTMLDivElement>(null)
+    const outgoingRef = useRef<HTMLDivElement>(null)
     useLayoutEffect(() => {
-        if (incomingCourse && incomingRef.current) {
-            // incomingRef is the bare text element — .courseDescriptionInner's
-            // own padding (measured by the displayedCourse-keyed effect
-            // above, via innerRef) isn't part of its scrollHeight, so it has
-            // to be added back here too. Otherwise this measurement and that
-            // one disagree by exactly the padding amount, and the box would
-            // do a small extra correction jump once the swap completes and
-            // the other effect re-measures.
-            const innerPadding = innerRef.current
-                ? parseFloat(getComputedStyle(innerRef.current).paddingTop) + parseFloat(getComputedStyle(innerRef.current).paddingBottom)
-                : 0
-            const newHeight = incomingRef.current.scrollHeight + innerPadding
-            // Each layer previously translated by its OWN translateY(100%) —
-            // 100% of its own height. Outgoing and incoming are different
-            // courses with different natural heights, so those were two
-            // different absolute pixel distances covered over the same
-            // 0.7s: whichever one is shorter finishes its move early,
-            // leaving the two layers briefly overlapping (or gapped)
-            // instead of staying edge-to-edge like a push-slide needs.
-            // Using the larger of the two heights as a single shared
-            // distance for both keeps them moving in lockstep — still fully
-            // clears the shorter one off-screen, since it only needs to
-            // travel a distance the taller one also travels.
-            setSlideDistance(Math.max(measuredHeight, newHeight))
-            setMeasuredHeight(newHeight)
-            setSlideSettled(true)
-        }
+        const inner = innerRef.current
+        if (!incomingCourse || !incomingRef.current || !inner) return
+
+        // offsetHeight/scrollHeight ignore transforms, and .courseDescriptionText
+        // is a flow-root, so both layers measure their content (margins
+        // included) the same way.
+        // Measuring flushes the incoming layer's style with whatever
+        // --slide-distance was left over from the last slide, so changing it
+        // afterwards would itself start a transition (from the stale start to
+        // the right one) that then gets retargeted — the two layers would end
+        // up on different curves and the gap would drift. Transitions are off
+        // for the incoming layer until its real start position is committed.
+        const incoming = incomingRef.current
+        incoming.style.transition = 'none'
+        const incomingHeight = incoming.scrollHeight
+        const outgoingHeight = outgoingRef.current?.offsetHeight ?? 0
+        const distance = (slideDirection === 'up' ? outgoingHeight : incomingHeight) + SLIDE_GAP_PX
+        inner.style.setProperty('--slide-distance', `${distance}px`)
+        void inner.offsetHeight
+        incoming.style.transition = ''
+
+        const innerStyle = getComputedStyle(inner)
+        const innerPadding = parseFloat(innerStyle.paddingTop) + parseFloat(innerStyle.paddingBottom)
+        setMeasuredHeight(incomingHeight + innerPadding)
+        setSlideSettled(true)
+        // An interrupted slide leaves the outgoing layer under noTransition
+        // (see settleImmediately); its reset is already flushed above, so
+        // re-enable transitions now or it would snap out instead of sliding.
+        setSuppressReset(false)
     }, [incomingCourse])
 
     // Renders one row of course pills — shared between the before- and
@@ -514,16 +515,17 @@ export default function Education() {
                 <h2 className={styles.subHeading}>Relevant Courses</h2>
                 <div className={styles.relevantCourses}>
                     {beforeDescriptionRows.map((row, i) => renderRow(row, i))}
-                    <div className={`${styles.courseDescription} ${activeCourse ? styles.courseDescriptionOpen : ''} ${incomingCourse ? styles.courseDescriptionSliding : ''}`} style={{height: activeCourse ? `${measuredHeight}px` : '0px'}}>
-                        <div ref={innerRef} className={styles.courseDescriptionInner} style={{'--slide-distance': `${slideDistance}px`} as React.CSSProperties}>
-                            <div className={`${styles.courseDescriptionText} ${incomingCourse ? (slideDirection === 'up' ? styles.slideOutUp : styles.slideOutDown) : ''} ${suppressReset ? styles.noTransition : ''}`}>{displayedCourse?.projects ? renderProjects(displayedCourse.projects) : displayedCourse?.description}</div>
+                    <div className={`${styles.courseDescription} ${activeCourse ? styles.courseDescriptionOpen : ''} ${incomingCourse ? styles.courseDescriptionSliding : ''}`} style={{height: activeCourse ? `${measuredHeight}px` : '0px', '--slide-duration': `${SLIDE_MS}ms`} as React.CSSProperties}>
+                        <div ref={innerRef} className={styles.courseDescriptionInner}>
+                            {/* Slide-out class waits for slideSettled so both layers start moving in the same frame, with the final distance. */}
+                            <div ref={outgoingRef} className={`${styles.courseDescriptionText} ${incomingCourse && slideSettled ? (slideDirection === 'up' ? styles.slideOutUp : styles.slideOutDown) : ''} ${suppressReset ? styles.noTransition : ''}`}>{renderCourseContent(displayedCourse)}</div>
                             {incomingCourse && (
                                 // Keyed by course code so an interruption (incomingCourse
                                 // changing to a different course mid-slide) forces a clean
                                 // remount instead of reusing this node — otherwise it would
                                 // carry over its previous, still in-flight transform value
                                 // and visibly continue animating from the wrong side.
-                                <p key={incomingCourse.code} ref={incomingRef} className={`${styles.courseDescriptionText} ${styles.courseDescriptionIncoming} ${slideSettled ? styles.settled : (slideDirection === 'up' ? styles.enterFromBelow : styles.enterFromAbove)}`}>{incomingCourse.projects ? renderProjects(incomingCourse.projects) : incomingCourse.description}</p>
+                                <div key={incomingCourse.code} ref={incomingRef} className={`${styles.courseDescriptionText} ${styles.courseDescriptionIncoming} ${slideSettled ? styles.settled : (slideDirection === 'up' ? styles.enterFromBelow : styles.enterFromAbove)}`}>{renderCourseContent(incomingCourse)}</div>
                             )}
                         </div>
                     </div>
