@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import React, { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import styles from './styles/education.module.css'
 import { TintedVector } from './mask_functions'
@@ -57,20 +57,6 @@ function splitIntoAlternatingRows<T>(items: T[], maxPerRow: number): T[][] {
 
     const minFirst = buildRows(false)
     return hasAdjacentRepeat(minFirst) ? maxFirst : minFirst
-}
-
-// Matches the site's one existing responsive breakpoint (mirrors
-// projects.tsx's own useIsMobile).
-function useIsMobile() {
-    const [isMobile, setIsMobile] = useState(false)
-    useEffect(() => {
-        const mql = window.matchMedia('(max-width: 700px)')
-        setIsMobile(mql.matches)
-        const handleChange = (e: MediaQueryListEvent) => setIsMobile(e.matches)
-        mql.addEventListener('change', handleChange)
-        return () => mql.removeEventListener('change', handleChange)
-    }, [])
-    return isMobile
 }
 
 const classes: course[] = [
@@ -213,12 +199,48 @@ function renderProjects(projects: project[]) {
     )
 }
 
-// Only the first 7 of the courses above are shown for now — with the
-// current max-per-row caps (4 desktop, 2 mobile), 7 is a count where every
-// row comes out to exactly max or max-1 (e.g. 4,3 / 1,2,1,2,1), rather than
-// a leftover row of some other length. Bump this to classes.length once
-// there's a 10th course (10 also lands on clean row sizes).
+// Only the first 7 of the courses above are shown for now — for every
+// per-row cap useMaxCoursesPerRow can return (2-4), 7 is a count where every
+// row comes out to exactly max or max-1 (e.g. 4,3 / 2,3,2 / 1,2,1,2,1),
+// rather than a leftover row of some other length. Bump this to
+// classes.length once there's a 10th course (10 also lands on clean row
+// sizes).
 const VISIBLE_COURSE_COUNT = 7
+
+const MAX_COURSES_PER_ROW = 4
+// Floor rather than going down to 1: on phones the side circles only clip
+// the very edges of a 2-pill row, and 1 per row would make the list very long.
+const MIN_COURSES_PER_ROW = 2
+
+// How many course pills fit on one row without sliding under the slider
+// circles fixed to each side of the screen. Each circle is --slider-height
+// across and centered on the viewport edge, so it covers half of that on
+// each side — one full --slider-height between the two.
+// Pill width and row gap are read from the rendered pills rather than
+// mirrored in JS, so the CSS (and its breakpoints) stays the one source of
+// truth for them. Before the pills exist (server render, first hydration
+// pass) this assumes the widest layout; React re-reads the snapshot right
+// after mounting and corrects it.
+function useMaxCoursesPerRow(containerRef: React.RefObject<HTMLDivElement | null>) {
+    const subscribe = useCallback((onChange: () => void) => {
+        window.addEventListener('resize', onChange)
+        return () => window.removeEventListener('resize', onChange)
+    }, [])
+
+    const getSnapshot = useCallback(() => {
+        const pill = containerRef.current?.querySelector<HTMLElement>('[role=button]')
+        const row = pill?.parentElement
+        if (!pill || !row) return MAX_COURSES_PER_ROW
+
+        const sliderHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--slider-height')) || 0
+        const gap = parseFloat(getComputedStyle(row).columnGap) || 0
+        const available = document.documentElement.clientWidth - sliderHeight
+        const fit = Math.floor((available + gap) / (pill.offsetWidth + gap))
+        return Math.min(MAX_COURSES_PER_ROW, Math.max(MIN_COURSES_PER_ROW, fit))
+    }, [containerRef])
+
+    return useSyncExternalStore(subscribe, getSnapshot, () => MAX_COURSES_PER_ROW)
+}
 
 // One duration shared by the text slide, the box's height change during a
 // switch, and the timer that settles the swap — exposed to CSS as
@@ -234,7 +256,8 @@ const renderCourseContent = (c: course | null) =>
     c ? (c.projects ? renderProjects(c.projects) : <p>{c.description}</p>) : null
 
 export default function Education() {
-    const isMobile = useIsMobile()
+    const relevantCoursesRef = useRef<HTMLDivElement>(null)
+    const maxCoursesPerRow = useMaxCoursesPerRow(relevantCoursesRef)
 
     // Single continuous alternating-row split of the whole course list,
     // sliced in half (favoring the "after" group on an odd row count, so the
@@ -242,7 +265,6 @@ export default function Education() {
     // description — rather than recomputing two separate alternating
     // sequences, which could fall out of step with each other.
     const visibleClasses = classes.slice(0, VISIBLE_COURSE_COUNT)
-    const maxCoursesPerRow = isMobile ? 2 : 4
     const courseRows = splitIntoAlternatingRows(visibleClasses, maxCoursesPerRow)
     const rowsBeforeDescriptionCount = Math.floor(courseRows.length / 2)
     const beforeDescriptionRows = courseRows.slice(0, rowsBeforeDescriptionCount)
@@ -513,7 +535,7 @@ export default function Education() {
             </div>
             <div className={styles.lowerSection}>
                 <h2 className={styles.subHeading}>Relevant Courses</h2>
-                <div className={styles.relevantCourses}>
+                <div ref={relevantCoursesRef} className={styles.relevantCourses}>
                     {beforeDescriptionRows.map((row, i) => renderRow(row, i))}
                     <div className={`${styles.courseDescription} ${activeCourse ? styles.courseDescriptionOpen : ''} ${incomingCourse ? styles.courseDescriptionSliding : ''}`} style={{height: activeCourse ? `${measuredHeight}px` : '0px', '--slide-duration': `${SLIDE_MS}ms`} as React.CSSProperties}>
                         <div ref={innerRef} className={styles.courseDescriptionInner}>

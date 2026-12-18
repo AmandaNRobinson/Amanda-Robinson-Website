@@ -571,6 +571,14 @@
         font-size: 20px;
     }
 
+    .projectClosed:hover .projectTitle {
+        font-size: 24px;
+    }
+
+    .projectTitle {
+        font-size: 28px;
+    }
+
     .preview {
         width: 100%;
         height: auto;
