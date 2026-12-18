@@ -177,7 +177,15 @@ const classes: course[] = [
         {
             title: "Cryptography", code: "CS4801",
             url: "https://users.wpi.edu/~kmus/ECE4802.htm",
-            description: "This course provides an introduction to modern cryptography and communication security. It focuses on how cryptographic algorithms and protocols work and how to use them. The course covers the concepts of block ciphers and message authentication codes, public key encryption, digital signatures, and key establishment, as well as common examples and uses of such schemes, including the AES, RSA-OAEP, and the Digital Signature Algorithm. Basic cryptanalytic techniques and examples of practical security solutions are explored to understand how to design and evaluate modern security solutions."
+            description: "This course provides an introduction to modern cryptography and communication security. It focuses on how cryptographic algorithms and protocols work and how to use them. The course covers the concepts of block ciphers and message authentication codes, public key encryption, digital signatures, and key establishment, as well as common examples and uses of such schemes, including the AES, RSA-OAEP, and the Digital Signature Algorithm. Basic cryptanalytic techniques and examples of practical security solutions are explored to understand how to design and evaluate modern security solutions.",
+            projects: [ {
+                    title: "Two-Tap Plus", githubUrl: "",
+                    details: [
+                        "Worked in a team of five to design and build in C a stream cipher made of three LFSRs, where a controller register switches the main register's feedback taps on the fly. This breaks the linear structure that the Berlekamp-Massey attack relies on, and the projected period is about 10¹² bits.",
+                        "Fixed implementation flaws that another team found when they attacked the cipher. Our design also held up against a separate team's divide-and-conquer and correlation attacks."
+                    ],
+                    technologies: "Stream Ciphers, LFSRs, Bitwise Operations, Cryptanalysis (Berlekamp-Massey, brute-force and correlation attacks)."
+                } ]
         },
     ]
 
