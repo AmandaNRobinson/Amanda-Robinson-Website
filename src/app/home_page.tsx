@@ -155,7 +155,7 @@ function OverviewSection() {
                         <h2 className={styles.sectionTitle}>Education</h2>
                         <div className={styles.bodyText}>
                             <b>Worcester Polytechnic Institute</b>
-                            <p style={{fontWeight: 300}}>Aug 2024 &ndash; Dec 2027</p>
+                            <p style={{fontWeight: 350}}>Aug 2024 &ndash; Dec 2027</p>
                             <p>B.S. Computer Science</p>
                             <p>Minor in Economics</p>
                         </div>
