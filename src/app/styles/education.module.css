@@ -96,6 +96,7 @@
     flex-direction: row;
     align-items: center;
     justify-content: center;
+    text-align: center;
 
     width: 60vw;
     padding: 40px 24px;
@@ -381,6 +382,23 @@
     transform: translateY(0);
 }
 
+@media (max-width: 960px) {
+    .overview {
+        flex-direction: column;
+        padding: 24px 32px;
+        
+        width: fit-content;
+
+        font-size: 28px;
+
+        gap: 4px;
+    }
+
+    .column {
+        width: 100%;
+    }
+}
+
 @media (max-width: 700px) {
     .heading {
         --idiqlat-equivalent-size: 38px;
@@ -395,11 +413,9 @@
     }
 
     .overview {
-        flex-direction: column;
-        width: 90vw;
-        padding: 24px 20px;
-
-        font-size: 20px;
+        max-width: 80vw;
+        font-size: 22px;
+        gap: 4px;
     }
 
     .column {
@@ -461,6 +477,12 @@
    available at a 320px viewport) — shrink further here to keep 2-per-row
    instead of silently dropping to 1-per-row on the smallest common phones. */
 @media (max-width: 420px) {
+    .overview {
+        max-width: 80vw;
+        font-size: 20px;
+        gap: 4px;
+    }
+
     .course {
         width: 128px;
     }
