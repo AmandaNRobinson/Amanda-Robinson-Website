@@ -336,7 +336,6 @@
 }
 
 .intervle {
-    background-color: #8F90C7;
     font-size: 24px;
     line-height: 1.4;
 }
@@ -462,7 +461,6 @@
 }
 
 .shopcomp {
-    background-color: #7578AF;
     font-size: 20px;
     line-height: 1.375;
 }
@@ -494,7 +492,6 @@
 }
 
 .heatmap {
-    background-color: var(--main-blue);
     font-size: 24px;
     line-height: 1.6;
 }

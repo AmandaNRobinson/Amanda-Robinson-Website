@@ -4,19 +4,68 @@ import React, { useEffect, useRef, useState } from 'react'
 import styles from './styles/projects.module.css'
 import { TintedVector } from './mask_functions'
 
-// TODO: fill in each project's real GitHub repo URL — titles link here
-// (only while their panel is open, see guardTitleLink below) once these
-// are set.
-const projectGithubUrls: Record<string, string> = {
-    intervle: 'https://github.com/AmandaNRobinson/Intervle-wordle-game',
-    shopcomp: 'https://github.com/AmandaNRobinson/ShopComp',
-    heatmap: 'https://github.com/AmandaNRobinson/outreach-heatmap',
+// A project whose preview is a live site embedded in an <iframe> on desktop,
+// swapped for a static screenshot + "Open the live demo" link on mobile.
+// ShopComp (a <video> preview) doesn't fit this shape and stays hand-written
+// in the JSX below.
+interface project {
+    key: string;                   // activeProject id + per-project CSS class (styles[key])
+    title: string;                 // panel title, also its aria-label
+    githubLink: string;            // title links here while the panel is open
+    liveUrl: string;               // iframe src and the mobile "Open the live demo" link
+    iframeTitle: string;           // iframe title attribute (accessible name)
+    mobileImage: string;           // screenshot shown in place of the iframe on mobile
+    mobileImageAlt: string;
+    description: React.ReactNode;  // may contain inline links
+    technologies: string;          // rendered as the italic "Technologies: ..." line
 }
+
+const projects: project[] = [
+    {
+        key: 'intervle',
+        title: 'Intervle',
+        githubLink: 'https://github.com/AmandaNRobinson/Intervle-wordle-game',
+        liveUrl: 'https://intervle.fun/',
+        iframeTitle: 'Intervle: A Wordle Spin-off',
+        mobileImage: '/projects/intervle.jpg',
+        mobileImageAlt: 'Screenshot of the Intervle word game',
+        description: <>My first real web design project back in 2023, <a href='https://intervle.fun/' target="_blank" rel="noopener noreferrer">Intervle</a> is a responsive web game inspired by everybody&#39;s favorite word puzzle, Wordle, but with a lexicographic twist. Results indicate alphabetical distance from the target word in either direction for each letter position.</>,
+        technologies: 'HTML, CSS, JavaScript, Bootstrap',
+    },
+    {
+        key: 'heatmap',
+        title: 'Clinical Analysis',
+        githubLink: 'https://github.com/AmandaNRobinson/outreach-heatmap',
+        liveUrl: 'https://patient-heatmap-public.vercel.app/',
+        iframeTitle: 'Hospital Outreach Heatmap',
+        mobileImage: '/projects/heatmap.jpg',
+        mobileImageAlt: 'Screenshot of the Hospital Outreach Heatmap showing patient density across Florida counties',
+        description: <>A <a href='https://patient-heatmap-public.vercel.app/' target="_blank" rel="noopener noreferrer">dynamic heatmap</a> representation of hospital outreach statistics based on a variety of data. This application was used by the South Florida Proton Therapy Institute to identify areas to prioritize outreach. This version is with fully generated sample data.</>,
+        technologies: 'Typescript, React, Next.js, Leaflet, GeoJSON, Google Places API',
+    },
+]
+
+const SHOPCOMP_KEY = 'shopcomp'
+const SHOPCOMP_GITHUB_URL = 'https://github.com/AmandaNRobinson/ShopComp'
+
+// Panel backgrounds form an even light-to-dark ombre from the first panel to
+// the last, computed from each panel's position rather than hardcoded per
+// project — so reordering or adding projects keeps the gradient intact.
+// With three panels this lands exactly on the original three colors
+// (#8F90C7, #7578AF, #5B5F97).
+const OMBRE_LIGHT = '#8F90C7'
+const OMBRE_DARK = '#5B5F97' // --main-blue
+const ombreColor = (index: number, total: number) => {
+    const pct = total > 1 ? (index / (total - 1)) * 100 : 0
+    return `color-mix(in srgb, ${OMBRE_LIGHT}, ${OMBRE_DARK} ${pct}%)`
+}
+// ShopComp is panel 0; list projects follow it.
+const PANEL_COUNT = projects.length + 1
 
 // Matches the site's one existing responsive breakpoint (the plain CSS
 // media queries throughout styles/*.module.css) — kept as a JS constant
-// here because Heatmap's mobile fallback (see below) needs to make an
-// actual mount/unmount decision, not just a visual one, so it can't be CSS
+// here because the iframe previews' mobile fallback (see below) needs to make
+// an actual mount/unmount decision, not just a visual one, so it can't be CSS
 // alone. If that breakpoint ever changes, this needs updating to match.
 const MOBILE_BREAKPOINT_PX = 700
 
@@ -66,12 +115,9 @@ export default function Projects() {
         }
     }
 
-    // A title only ever links out once its own panel is the open one, and
-    // only once projectGithubUrls actually has a real URL for it (still
-    // blank above, to be filled in later) — until then this is false and
-    // the title renders as plain inert text, same as before it had a link
-    // at all.
-    const titleLinksTo = (proj: string) => activeProject === proj ? projectGithubUrls[proj] : ''
+    // A title only ever links out once its own panel is the open one — until
+    // then this is empty and the title renders as plain inert text.
+    const titleLinksTo = (proj: string, url: string) => activeProject === proj ? url : ''
 
     // Only one project is ever open at a time, so a single shared boolean is
     // enough — no need to track this per project. Resets whenever the open
@@ -87,13 +133,13 @@ export default function Projects() {
     // to be a fixed 32% of .projectContent, which clipped whichever
     // description didn't fit that one-size-fits-all fraction.
     //
-    // Only the ACTIVE project is measured (not all three, despite all three
+    // Only the ACTIVE project is measured (not all of them, despite all
     // staying mounted) — a closed project's .project is a thin flex:1
     // sliver, not the wide flex:10 an open one gets, so its .description
     // would measure at that sliver's own narrow width. Text wraps into many
     // more lines at that width, producing a scrollHeight wildly taller than
     // what the same text actually needs once that project opens at full
-    // width — confirmed directly: measuring all three up front on mount (the
+    // width — confirmed directly: measuring all of them up front on mount (the
     // first version of this) left an opened project's box sized for its
     // OWN closed-sliver-width wrapping, showing a huge empty gap below the
     // real (much shorter, correctly-wrapped) text. Re-measuring specifically
@@ -114,10 +160,10 @@ export default function Projects() {
     // explicit height set (only the outer div does), so its own scrollHeight
     // always genuinely reflects its current content/width, with no such
     // feedback loop.
-    const descriptionTextRefs = {
-        intervle: useRef<HTMLParagraphElement>(null),
-        shopcomp: useRef<HTMLParagraphElement>(null),
-        heatmap: useRef<HTMLParagraphElement>(null),
+    // Keyed by project key, filled in by each panel's callback ref.
+    const descriptionTextRefs = useRef<Record<string, HTMLParagraphElement | null>>({})
+    const setDescriptionTextRef = (proj: string) => (el: HTMLParagraphElement | null) => {
+        descriptionTextRefs.current[proj] = el
     }
     // A baseline height every description starts at, rather than jumping
     // straight to its full measured height the instant a project opens (or
@@ -143,9 +189,8 @@ export default function Projects() {
     }, [activeProject])
 
     useEffect(() => {
-        const ref = (descriptionTextRefs as Record<string, React.RefObject<HTMLParagraphElement | null>>)[activeProject]
-        if (!ref?.current) return
-        const el = ref.current
+        const el = descriptionTextRefs.current[activeProject]
+        if (!el) return
         // .description's own 12px padding (all sides) isn't part of the <p>'s
         // own scrollHeight, so it's added back here — same technique as
         // education.tsx's own incomingRef/innerPadding measurement, for the
@@ -204,18 +249,18 @@ export default function Projects() {
         // Stops the click from also bubbling up to .project's own onClick —
         // harmless today since changeActiveProject no-ops when the clicked
         // project is already active, but stopping it here makes that
-        // explicit instead of relying on that guard incidentally covering it.b
+        // explicit instead of relying on that guard incidentally covering it.
         e.stopPropagation()
         setPreviewExpanded((expanded) => {
             const newlyExpanded = !expanded
             // Expanding counts as "interacted with" the same as a real click
-            // into the iframe does — only gated to the two iframe projects
-            // (not ShopComp) since that's the only thing the badge is ever
-            // shown on. dismissInteractiveHint is declared further down this
+            // into the iframe does — only gated to the iframe projects (not
+            // ShopComp) since that's the only thing the badge is ever shown
+            // on. dismissInteractiveHint is declared further down this
             // component, but that's fine: this closure only runs later, on
             // click, by which point the render that defines it has already
             // completed.
-            if (newlyExpanded && (activeProject === 'intervle' || activeProject === 'heatmap')) {
+            if (newlyExpanded && projects.some((p) => p.key === activeProject)) {
                 dismissInteractiveHint()
             }
             return newlyExpanded
@@ -240,13 +285,12 @@ export default function Projects() {
         }
     }
 
-    // The iframe previews (Intervle, Heatmap) embed the actual live site —
-    // easy to mistake for a static screenshot at a glance, since nothing
-    // about an <iframe> visually signals "this is a real, running app you
-    // can click into." (ShopComp's <video> doesn't need this: native
-    // controls already make it obviously interactive.) One shared,
-    // in-memory flag (not persisted) for all three previews, mirroring
-    // AppShell's neverHovered for the sliders.
+    // The iframe previews embed the actual live site — easy to mistake for a
+    // static screenshot at a glance, since nothing about an <iframe> visually
+    // signals "this is a real, running app you can click into." (ShopComp's
+    // <video> doesn't need this: native controls already make it obviously
+    // interactive.) One shared, in-memory flag (not persisted) for all
+    // previews, mirroring AppShell's neverHovered for the sliders.
     //
     // Dismisses only on a real click/interaction, not a hover — this is
     // front-and-center on the page (unlike the sliders, off to the sides),
@@ -288,23 +332,110 @@ export default function Projects() {
     // grab focus on load on its own (activeElement is plain <body> until a
     // real click happens there), so this gate is specifically to guard
     // against Intervle's self-focus quirk, not a general risk.
-    const intervleIframeRef = useRef<HTMLIFrameElement>(null)
-    const heatmapIframeRef = useRef<HTMLIFrameElement>(null)
+    //
+    // Only the open panel's iframe is ever mounted (see renderProject), so
+    // one shared ref always points at whichever iframe is currently live.
+    const activeIframeRef = useRef<HTMLIFrameElement>(null)
     const isHoveringPreview = useRef(false)
     useEffect(() => { isHoveringPreview.current = false }, [activeProject])
     const handlePreviewMouseEnter = () => { isHoveringPreview.current = true }
     const handlePreviewMouseLeave = () => { isHoveringPreview.current = false }
     useEffect(() => {
         if (!showInteractiveHint) return
-        const activeIframeRef = activeProject === 'intervle' ? intervleIframeRef : activeProject === 'heatmap' ? heatmapIframeRef : null
-        if (!activeIframeRef) return
+        if (activeProject === SHOPCOMP_KEY) return
         const pollId = setInterval(() => {
-            if (isHoveringPreview.current && document.activeElement === activeIframeRef.current) {
+            if (isHoveringPreview.current && activeIframeRef.current && document.activeElement === activeIframeRef.current) {
                 dismissInteractiveHint()
             }
         }, 200)
         return () => clearInterval(pollId)
     }, [showInteractiveHint, activeProject])
+
+    // Props shared by every panel's outer .project div and its title <a>,
+    // whether it comes from the projects list or is hand-written (ShopComp).
+    const panelProps = (key: string, title: string, index: number) => ({
+        onClick: () => changeActiveProject(key),
+        onKeyDown: handleProjectKeyDown(key),
+        role: 'button',
+        tabIndex: 0,
+        'aria-expanded': activeProject === key,
+        'aria-label': title,
+        className: `${styles.project} ${activeProject === key ? styles.projectOpen : styles.projectClosed} ${styles[key] ?? ''}`,
+        style: { backgroundColor: ombreColor(index, PANEL_COUNT) },
+    })
+
+    // role="heading"/aria-level (not a wrapping <h2>) — the rotate(-90deg)
+    // closed-state transform (see .projectClosed .projectTitle in the CSS)
+    // needs to apply directly to whichever element flexbox measures for
+    // layout, which has to stay this <a> itself: wrapping it in a separate
+    // <h2> moved that measured box to the (unrotated) wrapper while the
+    // transform stayed on the inner <a>, so the two disagreed on the tab's
+    // size and the closed tabs overlapped.
+    const renderTitle = (key: string, title: string, githubLink: string) => (
+        <a
+            role="heading"
+            aria-level={2}
+            href={titleLinksTo(key, githubLink) || undefined}
+            target={activeProject === key ? '_blank' : undefined}
+            rel={activeProject === key ? 'noopener noreferrer' : undefined}
+            onClick={guardTitleLink(key)}
+            className={`${styles.projectTitle} ${activeProject === key ? styles.openTitle : ''}`}
+        >
+            {title}
+        </a>
+    )
+
+    const renderExpandToggle = () => (
+        <button type="button" className={styles.expandToggle} onClick={toggleExpandPreview} aria-label={previewExpanded ? 'Show description' : 'Expand preview'}/>
+    )
+
+    const renderDescription = (key: string, content: React.ReactNode, technologies: string) => (
+        <div className={styles.description} style={isMobile ? undefined : {height: previewExpanded ? '0px' : `${descriptionHeight}px`}}>
+            <p ref={setDescriptionTextRef(key)}>{content}<br/><i>Technologies: {technologies}</i></p>
+        </div>
+    )
+
+    const renderProject = (p: project, index: number) => (
+        <div key={p.key} {...panelProps(p.key, p.title, index)}>
+            {renderTitle(p.key, p.title, p.githubLink)}
+            <div className={`${styles.projectContent} ${previewExpanded ? styles.previewExpanded : ''}`}>
+                <div className={styles.preview}>
+                    <div className={styles.previewMedia} onMouseEnter={handlePreviewMouseEnter} onMouseLeave={handlePreviewMouseLeave}>
+                        {/* These live apps (a keyboard-driven word game, a
+                            dense mouse-oriented data dashboard) aren't usable
+                            through a shrunk-down iframe on a phone. Below the
+                            mobile breakpoint the iframe swaps for a plain
+                            screenshot and a real link out (opens the actual
+                            site full-size, in its own tab), which reads as an
+                            intentional prompt to try it rather than a broken
+                            embed. */}
+                        {isMobile ? (
+                            <>
+                                <img src={p.mobileImage} alt={p.mobileImageAlt} className={styles.mobilePreviewImage}/>
+                                <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" className={styles.openLiveDemoButton}>Open the live demo</a>
+                            </>
+                        ) : (
+                            <>
+                                {/* Only mounted while this is the open panel
+                                    — an <iframe> loads a whole separate
+                                    page/app, not just an image, so the others
+                                    sitting around unmounted-but-loaded was
+                                    real wasted load time on every visit
+                                    regardless of whether they were ever
+                                    opened. */}
+                                {activeProject === p.key && (
+                                    <iframe ref={activeIframeRef} src={p.liveUrl} title={p.iframeTitle} className={styles.webPreview} width="600" height="370"/>
+                                )}
+                                <span className={`${styles.interactiveHint} ${showInteractiveHint ? '' : styles.interactiveHintHidden}`}>Try it live!</span>
+                            </>
+                        )}
+                    </div>
+                    {renderExpandToggle()}
+                </div>
+                {renderDescription(p.key, p.description, p.technologies)}
+            </div>
+        </div>
+    )
 
     return (
         <div className={styles.page}>
@@ -313,171 +444,37 @@ export default function Projects() {
                 <h1 className={styles.heading}>Projects</h1>
             </header>
             <div className={styles.projects}>
-                <div
-                    onClick={() => changeActiveProject('intervle')}
-                    onKeyDown={handleProjectKeyDown('intervle')}
-                    role="button"
-                    tabIndex={0}
-                    aria-expanded={activeProject === 'intervle'}
-                    aria-label="Intervle"
-                    className={`${styles.project} ${activeProject === 'intervle' ? styles.projectOpen : styles.projectClosed} ${styles.intervle}`}
-                >
-                    {/* role="heading"/aria-level (not a wrapping <h2>) — the
-                        rotate(-90deg) closed-state transform (see
-                        .projectClosed .projectTitle below) needs to apply
-                        directly to whichever element flexbox measures for
-                        layout, which has to stay this <a> itself: wrapping
-                        it in a separate <h2> moved that measured box to the
-                        (unrotated) wrapper while the transform stayed on the
-                        inner <a>, so the two disagreed on the tab's size and
-                        the closed tabs overlapped. */}
-                    <a
-                        role="heading"
-                        aria-level={2}
-                        href={titleLinksTo('intervle') || undefined}
-                        target={activeProject === 'intervle' ? '_blank' : undefined}
-                        rel={activeProject === 'intervle' ? 'noopener noreferrer' : undefined}
-                        onClick={guardTitleLink('intervle')}
-                        className={`${styles.projectTitle} ${activeProject === 'intervle' ? styles.openTitle : ''}`}
-                    >
-                        Intervle
-                    </a>
-                    <div className={`${styles.projectContent} ${previewExpanded ? styles.previewExpanded : ''}`}>
-                        <div className={styles.preview}>
-                            <div className={styles.previewMedia} onMouseEnter={handlePreviewMouseEnter} onMouseLeave={handlePreviewMouseLeave}>
-                                {/* Same mobile fallback as Heatmap below, and
-                                    for the same reason: Intervle is a real
-                                    Wordle-style game meant to be played with a
-                                    keyboard on a full-size layout — a shrunk
-                                    iframe on a phone is either broken or just
-                                    not a usable way to actually play it. A
-                                    static screenshot plus a real link out
-                                    (opens the actual site full-size, in its
-                                    own tab) reads as an intentional prompt to
-                                    try it rather than a broken embed. */}
-                                {isMobile ? (
-                                    <>
-                                        <img src="/projects/intervle.jpg" alt="Screenshot of the Intervle word game" className={styles.mobilePreviewImage}/>
-                                        <a href="https://intervle.fun/" target="_blank" rel="noopener noreferrer" className={styles.openLiveDemoButton}>Open the live demo</a>
-                                    </>
-                                ) : (
-                                    <>
-                                        {/* Only mounted while this is the open
-                                            panel — an <iframe> loads a whole
-                                            separate page/app, not just an
-                                            image, so the other two sitting
-                                            around unmounted-but-loaded was
-                                            real wasted load time on every
-                                            visit regardless of whether they
-                                            were ever opened. */}
-                                        {activeProject === 'intervle' && (
-                                            <iframe ref={intervleIframeRef} src="https://intervle.fun/" title="Intervle: A Wordle Spin-off" className={styles.webPreview} width="600" height="370"/>
-                                        )}
-                                        <span className={`${styles.interactiveHint} ${showInteractiveHint ? '' : styles.interactiveHintHidden}`}>Try it live!</span>
-                                    </>
-                                )}
-                            </div>
-                            <button type="button" className={styles.expandToggle} onClick={toggleExpandPreview} aria-label={previewExpanded ? 'Show description' : 'Expand preview'}/>
-                        </div>
-                        <div className={styles.description} style={isMobile ? undefined : {height: previewExpanded ? '0px' : `${descriptionHeight}px`}}><p ref={descriptionTextRefs.intervle}>My first real web design project back in 2023, <a href='https://intervle.fun/' target="_blank" rel="noopener noreferrer">Intervle</a> is a responsive web game inspired by everybody&#39;s favorite word puzzle, Wordle, but with a lexicographic twist. Results indicate alphabetical distance from the target word in either direction for each letter position.<br/><i>Technologies: HTML, CSS, JavaScript, Bootstrap</i></p></div>
-                    </div>
-                </div>
-                <div
-                    onClick={() => changeActiveProject('shopcomp')}
-                    onKeyDown={handleProjectKeyDown('shopcomp')}
-                    role="button"
-                    tabIndex={0}
-                    aria-expanded={activeProject === 'shopcomp'}
-                    aria-label="ShopComp"
-                    className={`${styles.project} ${activeProject === 'shopcomp' ? styles.projectOpen : styles.projectClosed} ${styles.shopcomp}`}
-                >
-                    <a
-                        role="heading"
-                        aria-level={2}
-                        href={titleLinksTo('shopcomp') || undefined}
-                        target={activeProject === 'shopcomp' ? '_blank' : undefined}
-                        rel={activeProject === 'shopcomp' ? 'noopener noreferrer' : undefined}
-                        onClick={guardTitleLink('shopcomp')}
-                        className={`${styles.projectTitle} ${activeProject === 'shopcomp' ? styles.openTitle : ''}`}
-                    >
-                        ShopComp
-                    </a>
+                <div {...panelProps(SHOPCOMP_KEY, 'ShopComp', 0)}>
+                    {renderTitle(SHOPCOMP_KEY, 'ShopComp', SHOPCOMP_GITHUB_URL)}
                     <div className={`${styles.projectContent} ${previewExpanded ? styles.previewExpanded : ''}`}>
                         <div className={styles.preview}>
                             {/* No interactiveHint here — native <video controls>
                                 already makes this one obviously interactive,
-                                unlike the two iframes. Not a dismiss trigger
+                                unlike the iframes. Not a dismiss trigger
                                 either: the hint is only ever about "is this
                                 iframe a live app," so only actually clicking
-                                into one of the two iframes should clear it —
+                                into one of the iframes should clear it —
                                 interacting with this video shouldn't. */}
                             <div className={styles.previewMedia}>
                                 {/* preload="none" — a plain <video> otherwise
                                     starts fetching (at least metadata, often
                                     more) as soon as it mounts, same as the
-                                    iframes' unwanted eager-load problem below,
+                                    iframes' unwanted eager-load problem,
                                     just lighter-weight. poster shows a real
                                     frame in its place until the user actually
                                     presses play. */}
                                 <video className={styles.webPreview} width='650' height='370' src='projects/shopcomp-functionality.mp4' poster="/projects/shopcomp-poster.jpg" preload="none" controls controlsList="nodownload" muted/>
                             </div>
-                            <button type="button" className={styles.expandToggle} onClick={toggleExpandPreview} aria-label={previewExpanded ? 'Show description' : 'Expand preview'}/>
+                            {renderExpandToggle()}
                         </div>
-                        <div className={styles.description} style={isMobile ? undefined : {height: previewExpanded ? '0px' : `${descriptionHeight}px`}}><p ref={descriptionTextRefs.shopcomp}>Shopcomp is a full-stack grocery comparison web app with an AWS backend, enabling users to upload/manage receipts, maintain shopping lists, and compute best-price options from historical purchase data using a MySQL relational schema. In my team, I was responsible for the shopping list and calculation functionality shown above for our Software Engineering final project. Additionally, I designed and refactored database schema and developed complex queries.<br/><i>Technologies: Next.js, React, TypeScript, AWS Amplify/Cognito, AWS CDK, MySQL</i></p></div>
+                        {renderDescription(
+                            SHOPCOMP_KEY,
+                            'Shopcomp is a full-stack grocery comparison web app with an AWS backend, enabling users to upload/manage receipts, maintain shopping lists, and compute best-price options from historical purchase data using a MySQL relational schema. In my team, I was responsible for the shopping list and calculation functionality shown above for our Software Engineering final project. Additionally, I designed and refactored database schema and developed complex queries.',
+                            'Next.js, React, TypeScript, AWS Amplify/Cognito, AWS CDK, MySQL',
+                        )}
                     </div>
                 </div>
-                <div
-                    onClick={() => changeActiveProject('heatmap')}
-                    onKeyDown={handleProjectKeyDown('heatmap')}
-                    role="button"
-                    tabIndex={0}
-                    aria-expanded={activeProject === 'heatmap'}
-                    aria-label="Clinical Analysis"
-                    className={`${styles.project} ${activeProject === 'heatmap' ? styles.projectOpen : styles.projectClosed} ${styles.heatmap}`}
-                >
-                    <a
-                        role="heading"
-                        aria-level={2}
-                        href={titleLinksTo('heatmap') || undefined}
-                        target={activeProject === 'heatmap' ? '_blank' : undefined}
-                        rel={activeProject === 'heatmap' ? 'noopener noreferrer' : undefined}
-                        onClick={guardTitleLink('heatmap')}
-                        className={`${styles.projectTitle} ${activeProject === 'heatmap' ? styles.openTitle : ''}`}
-                    >
-                        Clinical Analysis
-                    </a>
-                    <div className={`${styles.projectContent} ${previewExpanded ? styles.previewExpanded : ''}`}>
-                        <div className={styles.preview}>
-                            <div className={styles.previewMedia} onMouseEnter={handlePreviewMouseEnter} onMouseLeave={handlePreviewMouseLeave}>
-                                {/* Heatmap's live app is a dense data
-                                    dashboard — small controls, hover-driven
-                                    detail, a map meant for a mouse — that
-                                    isn't usable through a shrunk-down iframe
-                                    on a phone. Below the mobile breakpoint it
-                                    swaps for a plain screenshot and a real
-                                    link out, instead of embedding something
-                                    that doesn't work there anyway. Otherwise,
-                                    same conditional-mount reasoning as
-                                    Intervle's iframe above. */}
-                                {isMobile ? (
-                                    <>
-                                        <img src="/projects/heatmap.jpg" alt="Screenshot of the Hospital Outreach Heatmap showing patient density across Florida counties" className={styles.mobilePreviewImage}/>
-                                        <a href="https://patient-heatmap-public.vercel.app/" target="_blank" rel="noopener noreferrer" className={styles.openLiveDemoButton}>Open the live demo</a>
-                                    </>
-                                ) : (
-                                    <>
-                                        {activeProject === 'heatmap' && (
-                                            <iframe ref={heatmapIframeRef} src="https://patient-heatmap-public.vercel.app/" title="Hospital Outreach Heatmap" className={styles.webPreview} width="600" height="370"/>
-                                        )}
-                                        <span className={`${styles.interactiveHint} ${showInteractiveHint ? '' : styles.interactiveHintHidden}`}>Try it live!</span>
-                                    </>
-                                )}
-                            </div>
-                            <button type="button" className={styles.expandToggle} onClick={toggleExpandPreview} aria-label={previewExpanded ? 'Show description' : 'Expand preview'}/>
-                        </div>
-                        <div className={styles.description} style={isMobile ? undefined : {height: previewExpanded ? '0px' : `${descriptionHeight}px`}}><p ref={descriptionTextRefs.heatmap}>A <a href='https://patient-heatmap-public.vercel.app/' target="_blank" rel="noopener noreferrer">dynamic heatmap</a> representation of hospital outreach statistics based on a variety of data. This application was used by the South Florida Proton Therapy Institute to identify areas to prioritize outreach. This version is with fully generated sample data.<br/><i>Technologies: Typescript, React, Next.js, Leaflet, GeoJSON, Google Places API</i></p></div>
-                    </div>
-                </div>
+                {projects.map((p, i) => renderProject(p, i + 1))}
             </div>
         </div>
     )
