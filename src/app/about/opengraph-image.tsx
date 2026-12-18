@@ -12,9 +12,14 @@ const idiqlat = await readFile(
 )
 
 export default async function Image() {
-    return buildOgImage('About Me', '#FAE4B8', '#FF6B6C', {
+    return buildOgImage('About Me', '#FFE8BA', '#FF6B6C', {
         name: 'Idiqlat',
         data: idiqlat,
         weight: 400,
+    }, {
+        // Same pattern as about.tsx's background TintedVector.
+        src: '/masks/Yellow-Memphis.svg',
+        color: '#FBDDA1',
+        size: '996px 500px',
     })
 }

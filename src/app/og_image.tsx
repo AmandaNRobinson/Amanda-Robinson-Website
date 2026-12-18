@@ -20,6 +20,33 @@ const AFACAD_FLUX_NAME = 'Afacad Flux'
 
 type TitleFont = { name: string; data: Buffer | ArrayBuffer; weight: 400 | 500 | 600 | 700 }
 
+// The same tinted, repeating background each page draws with TintedVector
+// (mask_functions.tsx): src is the mask's path under public/, color its
+// tint, size an explicit 'Wpx Hpx' tile size. Percentages don't carry over:
+// Satori resolves them against the SVG's own size, not the card's, so a
+// page's '75%' becomes 75% of the card's 1200px width here instead.
+export type OgPattern = { src: string; color: string; size: string }
+
+// Satori doesn't reliably support mask-image, which is how TintedVector tints
+// these. So recolor the SVG itself instead: every mask draws in default black
+// (no fill set, or an explicit #000000), so a root fill plus replacing any
+// #000000 tints it, then it goes in as an ordinary repeating background image.
+const patternCache = new Map<string, Promise<string>>()
+function loadPattern(src: string, color: string) {
+    const key = `${src}|${color}`
+    let uri = patternCache.get(key)
+    if (!uri) {
+        uri = readFile(join(process.cwd(), 'public', src), 'utf8').then((svg) => {
+            const tinted = svg
+                .replace(/#000000\b/gi, color)
+                .replace(/<svg\b/, `<svg fill="${color}"`)
+            return `data:image/svg+xml;base64,${Buffer.from(tinted).toString('base64')}`
+        })
+        patternCache.set(key, uri)
+    }
+    return uri
+}
+
 // titleFont is each caller's own page-heading font (New Amsterdam or
 // Idiqlat — see each route's opengraph-image.tsx); the subtitle always
 // renders in the shared Afacad Flux above, matching how the real pages
@@ -27,7 +54,8 @@ type TitleFont = { name: string; data: Buffer | ArrayBuffer; weight: 400 | 500 |
 // subtitle defaults to the byline every page but Home uses — Home swaps
 // the two (title "Amanda Robinson", subtitle "Software Developer") since
 // its title is otherwise the only one not actually naming the page.
-export function buildOgImage(title: string, background: string, textColor: string, titleFont: TitleFont, subtitle: string = 'Amanda N. Robinson') {
+export async function buildOgImage(title: string, background: string, textColor: string, titleFont: TitleFont, pattern?: OgPattern, subtitle: string = 'Amanda N. Robinson') {
+    const patternUri = pattern && await loadPattern(pattern.src, pattern.color)
     return new ImageResponse(
         (
             <div
@@ -39,6 +67,11 @@ export function buildOgImage(title: string, background: string, textColor: strin
                     alignItems: 'center',
                     justifyContent: 'center',
                     backgroundColor: background,
+                    ...(patternUri && {
+                        backgroundImage: `url(${patternUri})`,
+                        backgroundRepeat: 'repeat',
+                        backgroundSize: pattern.size,
+                    }),
                 }}
             >
                 <div

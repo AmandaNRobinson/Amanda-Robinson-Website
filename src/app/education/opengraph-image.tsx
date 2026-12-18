@@ -16,5 +16,10 @@ export default async function Image() {
         name: 'New Amsterdam',
         data: newAmsterdam,
         weight: 400,
+    }, {
+        // Same pattern as education.tsx's background TintedVector.
+        src: '/masks/Blue-Squiggles.svg',
+        color: '#61659B',
+        size: '900px 900px', // 75% of the 1200px card's width, like the page's 75%
     })
 }

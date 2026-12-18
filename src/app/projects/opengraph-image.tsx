@@ -16,5 +16,10 @@ export default async function Image() {
         name: 'New Amsterdam',
         data: newAmsterdam,
         weight: 400,
+    }, {
+        // Same pattern as projects.tsx's background TintedVector.
+        src: '/masks/Red-Squiggles.svg',
+        color: '#FDBCBB',
+        size: '960px 480px', // 80% of the 1200px card's width, like the page's 80%
     })
 }

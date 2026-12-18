@@ -12,9 +12,14 @@ const idiqlat = await readFile(
 )
 
 export default async function Image() {
-    return buildOgImage('Work Experience', '#78A693', '#FFFFFB', {
+    return buildOgImage('Work Experience', '#6E9887', '#FFFFFB', {
         name: 'Idiqlat',
         data: idiqlat,
         weight: 400,
+    }, {
+        // Same pattern as experience.tsx's background TintedVector.
+        src: '/masks/Green-Memphis.svg',
+        color: '#79A090',
+        size: '720px 358px', // 60% of the 1200px card's width, like the page's 60%
     })
 }
