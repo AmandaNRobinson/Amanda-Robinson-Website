@@ -164,7 +164,7 @@ const classes: course[] = [
                     details: [
                         "Wrote a 50-bucket hash join for equality joins and a block-level nested-loop join for non-equality joins under a memory limit of one block per table, joining two tables of about 10,000 records each."
                     ],
-                    technologies: "Java"
+                    technologies: "Java, Buffer Management, Indexing, Query Processing, Join Algorithms, Hash Tables, File I/O"
                 } ]
         }, {
             title: "Algorithms", code: "CS2223",
@@ -206,7 +206,7 @@ function renderProjects(projects: project[]) {
                                 <li key={bulletIndex}>{bullet}</li>
                             ))}
                         </ul>
-                        {project.technologies && <p className={styles.projectTechnologies}>Technologies/Skills: {project.technologies}</p>}
+                        {project.technologies && <p className={styles.projectTechnologies}>Technologies: {project.technologies}</p>}
                     </div>
                 ))}
         </div>
