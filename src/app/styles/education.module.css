@@ -100,10 +100,11 @@
     width: 60vw;
     padding: 40px 24px;
     border-radius: 32px;
+    gap: 10px;
 
     background-color: #FFE8BA;
     color: var(--main-blue);
-    font-size: 28px;
+    font-size: 32px;
 
     line-height: 1.75;
 }
