@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react'
 
 import styles from './styles/projects.module.css'
 import { TintedVector } from './mask_functions'
+import { useIsMobile } from './use_is_mobile'
 
 // A project whose preview is a live site embedded in an <iframe> on desktop,
 // swapped for a static screenshot + "Open the live demo" link on mobile.
@@ -62,36 +63,20 @@ const ombreColor = (index: number, total: number) => {
 // ShopComp is panel 0; list projects follow it.
 const PANEL_COUNT = projects.length + 1
 
-// Matches the site's one existing responsive breakpoint (the plain CSS
-// media queries throughout styles/*.module.css) — kept as a JS constant
-// here because the iframe previews' mobile fallback (see below) needs to make
-// an actual mount/unmount decision, not just a visual one, so it can't be CSS
-// alone. If that breakpoint ever changes, this needs updating to match.
-const MOBILE_BREAKPOINT_PX = 700
-
-function useIsMobile() {
-    // false first (assumes desktop) since there's no viewport to measure
-    // during SSR — corrected on mount, same tradeoff sliders.tsx's
-    // useElementHeight and home_page.tsx's useElementWidth already make for
-    // their own measure-after-mount values.
-    const [isMobile, setIsMobile] = useState(false)
-    useEffect(() => {
-        const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT_PX}px)`)
-        setIsMobile(mql.matches)
-        const handleChange = (e: MediaQueryListEvent) => setIsMobile(e.matches)
-        mql.addEventListener('change', handleChange)
-        return () => mql.removeEventListener('change', handleChange)
-    }, [])
-    return isMobile
-}
-
 export default function Projects() {
     const isMobile = useIsMobile()
     const [activeProject, setActiveProject] = useState<string>('heatmap')
 
-    const changeActiveProject= (proj: string) => {
+    // The only place activeProject ever changes, so the per-project state
+    // that has to start fresh for a newly opened project is reset right here,
+    // in the same update, rather than in effects keyed on activeProject:
+    // those would render the new project once with the old values, then
+    // render again with the reset ones (and trip react-hooks/set-state-in-effect).
+    const changeActiveProject = (proj: string) => {
         if (activeProject != proj) {
             setActiveProject(proj)
+            setPreviewExpanded(false)
+            setDescriptionHeight(DEFAULT_DESCRIPTION_HEIGHT)
         }
     }
 
@@ -120,12 +105,11 @@ export default function Projects() {
     const titleLinksTo = (proj: string, url: string) => activeProject === proj ? url : ''
 
     // Only one project is ever open at a time, so a single shared boolean is
-    // enough — no need to track this per project. Resets whenever the open
-    // project changes so a newly opened project always starts in the normal
-    // (not expanded) view rather than inheriting whatever the previous
-    // project was left in.
+    // enough — no need to track this per project. Reset in
+    // changeActiveProject so a newly opened project always starts in the
+    // normal (not expanded) view rather than inheriting whatever the
+    // previous project was left in.
     const [previewExpanded, setPreviewExpanded] = useState(false)
-    useEffect(() => setPreviewExpanded(false), [activeProject])
 
     // Each description's real content height, measured with JS — same
     // technique as about.tsx's .preview / education.tsx's .courseDescription,
@@ -175,19 +159,13 @@ export default function Projects() {
     const DEFAULT_DESCRIPTION_HEIGHT = 190
     const [descriptionHeight, setDescriptionHeight] = useState(DEFAULT_DESCRIPTION_HEIGHT)
 
-    // Resets to the baseline the instant a different project becomes active
-    // — a PLAIN useEffect (not useLayoutEffect), specifically so this
-    // baseline actually gets painted on screen before the "grow if the real
-    // content needs more" effect below ever runs. A layout effect commits
-    // before the browser paints at all, which was the actual bug: measuring
-    // and applying the real (often taller) height synchronously, in the same
-    // tick activeProject changed, meant the very first frame anyone ever saw
-    // was already at full height — nothing to animate from, so .description's
-    // own height transition had nothing to visibly do.
-    useEffect(() => {
-        setDescriptionHeight(DEFAULT_DESCRIPTION_HEIGHT)
-    }, [activeProject])
-
+    // descriptionHeight is reset to the baseline in changeActiveProject, in
+    // the same update that opens the new project, so the baseline is what
+    // gets painted first. The effect below only grows it later (deferred,
+    // see the timeout), which gives .description's height transition
+    // something to animate from. Applying the real (often taller) height in
+    // the same tick activeProject changed would make the very first frame
+    // already full height, with nothing to animate.
     useEffect(() => {
         const el = descriptionTextRefs.current[activeProject]
         if (!el) return
@@ -198,11 +176,9 @@ export default function Projects() {
         // ever GROW past the default, never shrink below it, even for a
         // short description that would technically fit smaller.
         const measure = () => setDescriptionHeight(Math.max(DEFAULT_DESCRIPTION_HEIGHT, el.scrollHeight + 24))
-        // Deferred, not called synchronously here — the reset effect above
-        // and this one both fire in the same post-commit batch, with no
-        // paint in between; measuring immediately would land the grown
-        // height in that same first frame, same "nothing to animate from"
-        // problem as useLayoutEffect had.
+        // Deferred, not called synchronously here — measuring immediately
+        // would land the grown height right after the baseline, with no
+        // paint in between, so there'd be nothing to animate from.
         //
         // 1050ms (--transition-length's own 1s, plus a small buffer) — NOT
         // a short delay like 50ms. .project's own width animates over that
