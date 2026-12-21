@@ -89,7 +89,7 @@ export async function buildOgImage(title: string, background: string, textColor:
                 </div>
                 <div
                     style={{
-                        fontSize: 36,
+                        fontSize: 46,
                         fontWeight: 500,
                         fontFamily: AFACAD_FLUX_NAME,
                         color: textColor,
