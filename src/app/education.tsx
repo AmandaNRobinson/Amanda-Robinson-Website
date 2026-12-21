@@ -166,15 +166,6 @@ const classes: course[] = [
                     technologies: "Java, Graph Algorithms (BFS), Red-Black Trees, Ternary Search Tries, Hash Tables"
                 } ]
         }, {
-            title: "Data Science", code: "DS1010",
-            url: "https://www.wpi.edu/academics/calendar-courses/course-descriptions/3846/data-science#DS-1010",
-            description: "This course provides an introduction to the core concepts in Data Science and Artificial Intelligence. It covers a broad range of methodologies for working with and making informed decisions based on real-world data. Core topics include Python programming, data cleaning and preparation, statistics, data analytics, machine learning, natural language processing, data modeling, visualization, and business intelligence. In addition, the course emphasizes responsible and ethical considerations in the use of AI. Through hands-on activities and real-world data sets from diverse domains, students will practice using modern tools and techniques to explore data, gain insights, and understand how DS and AI systems are built and applied."
-        }, {
-            title: "Operating Systems", code: "CS3013",
-            url: "https://www.wpi.edu/academics/calendar-courses/course-descriptions/3776/computer-science#CS-3013",
-            description: "This course provides the student with an understanding of the basic components of a general-purpose operating system. Topics include processes, process management, synchronization, input/output devices and their programming, interrupts, memory management, resource allocation, and an introduction to file systems. Students will be expected to design and implement a large piece of system software in the C programming language."
-        },
-        {
             title: "Cryptography", code: "CS4801",
             url: "https://users.wpi.edu/~kmus/ECE4802.htm",
             description: "This course provides an introduction to modern cryptography and communication security. It focuses on how cryptographic algorithms and protocols work and how to use them. The course covers the concepts of block ciphers and message authentication codes, public key encryption, digital signatures, and key establishment, as well as common examples and uses of such schemes, including the AES, RSA-OAEP, and the Digital Signature Algorithm. Basic cryptanalytic techniques and examples of practical security solutions are explored to understand how to design and evaluate modern security solutions.",
@@ -186,7 +177,15 @@ const classes: course[] = [
                     ],
                     technologies: "Stream Ciphers, LFSRs, Bitwise Operations, Cryptanalysis (Berlekamp-Massey, brute-force and correlation attacks)."
                 } ]
-        },
+        }, {
+            title: "Data Science", code: "DS1010",
+            url: "https://www.wpi.edu/academics/calendar-courses/course-descriptions/3846/data-science#DS-1010",
+            description: "This course provides an introduction to the core concepts in Data Science and Artificial Intelligence. It covers a broad range of methodologies for working with and making informed decisions based on real-world data. Core topics include Python programming, data cleaning and preparation, statistics, data analytics, machine learning, natural language processing, data modeling, visualization, and business intelligence. In addition, the course emphasizes responsible and ethical considerations in the use of AI. Through hands-on activities and real-world data sets from diverse domains, students will practice using modern tools and techniques to explore data, gain insights, and understand how DS and AI systems are built and applied."
+        }, {
+            title: "Operating Systems", code: "CS3013",
+            url: "https://www.wpi.edu/academics/calendar-courses/course-descriptions/3776/computer-science#CS-3013",
+            description: "This course provides the student with an understanding of the basic components of a general-purpose operating system. Topics include processes, process management, synchronization, input/output devices and their programming, interrupts, memory management, resource allocation, and an introduction to file systems. Students will be expected to design and implement a large piece of system software in the C programming language."
+        }
     ]
 
 function renderProjects(projects: project[]) {
@@ -253,7 +252,7 @@ function useMaxCoursesPerRow(containerRef: React.RefObject<HTMLDivElement | null
 // One duration shared by the text slide, the box's height change during a
 // switch, and the timer that settles the swap — exposed to CSS as
 // --slide-duration so they can never drift out of step with each other.
-const SLIDE_MS = 700
+const SLIDE_MS = 850
 // Constant space kept between the outgoing and incoming text blocks for the
 // whole slide.
 const SLIDE_GAP_PX = 40
