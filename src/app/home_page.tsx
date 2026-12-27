@@ -4,7 +4,7 @@ import Image from 'next/image'
 
 import styles from './styles/home_page.module.css'
 import { TintedVector } from './mask_functions'
-import { GreenOrb, RedOrb, YellowOrb, BlueOrb } from './sliders'
+import { GreenOrb, RedOrb, YellowOrb, BlueOrb, IntroOrbIcon, sliderColors } from './sliders'
 import { AppIntroContext } from './app_shell'
 
 // Shrinks the ref'd element (as one unit, via a CSS custom property the
@@ -180,7 +180,10 @@ function useElementWidth<T extends HTMLElement>(initial: number) {
 
     useEffect(() => {
         const measure = () => {
-            if (ref.current) setWidth(ref.current.getBoundingClientRect().width)
+            // Computed width, not getBoundingClientRect() — the latter includes
+            // the intro's own scale(), so a resize mid-animation would record
+            // the wrong size and the orbs would miss their sliders.
+            if (ref.current) setWidth(parseFloat(getComputedStyle(ref.current).width))
         }
         measure()
         window.addEventListener('resize', measure)
@@ -210,16 +213,24 @@ export default function HomePage() {
             <TintedVector src="/masks/cow-blobs.svg" color='#F7EEE3' repeat maskSize="840px 840px" className={styles.homeBackground}/>
             <div className={styles.orbs}>
                 <div className={`${styles.redOrb} ${playIntro ? styles.redOrbIntro : ''}`} ref={redOrbRef}>
+                    {playIntro && <div className={styles.orbIntroBorder} style={{backgroundColor: sliderColors.red.outline}} />}
                     <RedOrb size={`${redOrbWidth}px`} className={`${styles.orbShadowRed} ${playIntro ? styles.orbShadowRedIntro : ''}`} />
+                    {playIntro && <IntroOrbIcon color="red" className={styles.orbIntroIconLeft} />}
                 </div>
                 <div className={`${styles.yellowOrb} ${playIntro ? styles.yellowOrbIntro : ''}`} ref={yellowOrbRef}>
+                    {playIntro && <div className={styles.orbIntroBorder} style={{backgroundColor: sliderColors.yellow.outline}} />}
                     <YellowOrb size={`${yellowOrbWidth}px`} className={`${styles.orbShadowYellow} ${playIntro ? styles.orbShadowYellowIntro : ''}`} />
+                    {playIntro && <IntroOrbIcon color="yellow" className={styles.orbIntroIconRight} />}
                 </div>
                 <div className={`${styles.greenOrb} ${playIntro ? styles.greenOrbIntro : ''}`} ref={greenOrbRef}>
+                    {playIntro && <div className={styles.orbIntroBorder} style={{backgroundColor: sliderColors.green.outline}} />}
                     <GreenOrb size={`${greenOrbWidth}px`} className={`${styles.orbShadowGreen} ${playIntro ? styles.orbShadowGreenIntro : ''}`} />
+                    {playIntro && <IntroOrbIcon color="green" className={styles.orbIntroIconLeft} />}
                 </div>
                 <div className={`${styles.blueOrb} ${playIntro ? styles.blueOrbIntro : ''}`} ref={blueOrbRef}>
+                    {playIntro && <div className={styles.orbIntroBorder} style={{backgroundColor: sliderColors.blue.outline}} />}
                     <BlueOrb size={`${blueOrbWidth}px`} className={`${styles.orbShadowBlue} ${playIntro ? styles.orbShadowBlueIntro : ''}`} />
+                    {playIntro && <IntroOrbIcon color="blue" className={styles.orbIntroIconRight} />}
                 </div>
             </div>
             {/* <div className={styles.sliders}>

@@ -101,6 +101,22 @@ export function BlueOrb({size, className, style, strokeWidth, strokeColor, strok
     return Orb({orbProps: {size, className, style, strokeWidth, strokeColor, strokeOpacity}, maskProps: {shapeColor: colors.base, src: sliderPaths.blue, maskColor: colors.mask, maskClassName: styles.orbBlue}})
 }
 
+// The closed slider's icon badge, for the home page's intro orbs — so each orb
+// already looks like its slider by the time it lands. The box is 5% bigger
+// than the orb on every side, matching the slider's own orb + stroke, since
+// .sliderIcon's sizes are all percentages of that.
+export function IntroOrbIcon({color, className}: {color: keyof typeof sliderColors, className?: string}) {
+    const colors = sliderColors[color]
+    const side = color === "red" || color === "green" ? styles.orbWrapperRight : styles.orbWrapperLeft
+    return (
+        <div className={`${side} ${className ?? ''}`} style={{position: "absolute", inset: "-5%"}}>
+            <div className={styles.sliderIcon} style={{backgroundColor: colors.mask}}>
+                <FontAwesomeIcon icon={sliderIcons[color]} className={styles.sliderIconGlyph} style={{color: color === "yellow" ? colors.label : colors.outline}} />
+            </div>
+        </div>
+    )
+}
+
 type RectProps = {
     width: string;
     height: string;

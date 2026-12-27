@@ -12,7 +12,7 @@ body {
     position: relative;
     opacity: 0;
     pointer-events: none;
-    animation: fade-in-sliders 0.75s ease 5s 1 forwards;
+    animation: fade-in-sliders 0.75s ease-in 5s 1 forwards;
     /* An element with opacity < 1 (true for most of this animation)
        creates its own CSS stacking context — which traps .allSliders'
        own z-index: 9999 inside it, since that z-index then only
@@ -28,7 +28,6 @@ body {
 
 @keyframes fade-in-sliders {
     0% { opacity: 0; pointer-events: none; }
-    50% { opacity: 0.5; pointer-events: none; }
     99.9% { pointer-events: none; }
     100% { opacity: 1; pointer-events: auto; }
 }

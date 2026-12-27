@@ -57,12 +57,12 @@
 
     margin: 1% 0 0 0;
     width: 60vw;
-    height: 38.5vh;
-    /* Safety net against .mainDescription's text (below) ever needing more
-       room than 38.5vh gives it — min-height doesn't override the normal
-       38.5vh height when content fits, only guarantees the box can't clip
-       its own text if it doesn't. */
-    min-height: fit-content;
+    /* height:auto + a vh min-height, so the box grows whenever
+       .mainDescription's text needs more than 38.5vh. The reverse (a fixed
+       38.5vh height with min-height: fit-content) let the text spill out in
+       Firefox, which doesn't support fit-content for min-height. */
+    height: auto;
+    min-height: 38.5vh;
     border-radius: 24px;
     
     background-color: #FFC95C;
@@ -258,7 +258,13 @@
     display: flex;
     flex-direction: row;
     justify-content: center;
-    align-items: center;
+    /* Keeps .activities and .hobbies the same height — whichever has more
+       content sets it. Relies on both having height: auto. wrap +
+       align-content center the pair within this section's min-height; without
+       them the boxes would stretch to fill all 37vh on tall screens. */
+    align-items: stretch;
+    flex-wrap: wrap;
+    align-content: center;
 
     gap: 40px;
 
@@ -286,7 +292,7 @@
     position: relative;
     flex: 2;
 
-    height: 100%;
+    height: auto;
     min-height: fit-content;
     padding: 16px;
     border-radius: 24px;
@@ -306,19 +312,32 @@
     position: relative;
     flex: 1;
 
-    height: 100%;
+    height: auto;
     min-height: fit-content;
     padding: 16px;
     border-radius: 24px;
 
     background-color: #FEFAF0;
     color: #F0636E;
+
+    /* Column so the list below can fill whatever height the title leaves. */
+    display: flex;
+    flex-direction: column;
 }
 
 .hobbies ul {
     padding-inline-start: 32px;
 
-    line-height: 1.5;
+    /* Spreads the items evenly down the box when .activities is the taller
+       of the two and stretches this one. */
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    /* Tight enough that this list isn't what makes the pair taller at common
+       laptop/desktop widths. */
+    line-height: 1.3;
     margin-top: 4px;
 }
 
@@ -387,7 +406,7 @@
 
     .upperSection {
         flex-direction: column;
-        height: auto;
+        min-height: 0;
         width: 88vw;
         padding: 24px 16px;
     }
@@ -412,6 +431,7 @@
 
     .lowerSection {
         flex-direction: column;
+        flex-wrap: nowrap;
         height: auto;
         width: 88vw;
         gap: 32px;
@@ -478,5 +498,9 @@
         flex-direction: column;
         justify-content: center;
         align-items: center;
+    }
+
+    .hobbies ul {
+        line-height: 1.5;
     }
 }

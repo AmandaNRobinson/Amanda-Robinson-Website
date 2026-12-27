@@ -45,6 +45,11 @@
 }
 
 .mainBody {
+    /* How far a slider's orb reaches in from the screen edge — half of
+       --slider-height plus its stroke (5% of the height, see sliders.tsx) —
+       plus a 12px margin. Both cards pad their text by this. */
+    --orb-clearance: calc(var(--slider-height) * 0.55 + 12px);
+
     margin-top: 2.5vh;
     position: relative;
     display: flex;
@@ -57,18 +62,23 @@
 }
 
 .section {
-    height: 42.5vh;
-    /* Safety net — this card holds a job's full title/bullet-list content;
-       min-height doesn't override the normal 42.5vh height when content
-       fits, only guarantees the box can't clip its own text if it doesn't. */
-    min-height: fit-content;
+    /* height:auto + a vh min-height, so the card grows when its content needs
+       more than 42.5vh. (min-height: fit-content isn't supported in Firefox,
+       so it can't be the safety net for a fixed height.) */
+    height: auto;
+    min-height: 42.5vh;
     width: 55vw;
+
+    /* Column so the bullet list can fill the space between the title and the
+       role line. */
+    display: flex;
+    flex-direction: column;
 }
 
 .roleInfo {
     position: relative;
     display: flex;
-    justify-self: center;
+    align-self: center;
     flex-direction: row;
 
     font-family: var(--font-idiqlat);
@@ -95,6 +105,13 @@
 .sectionBody {
     padding-inline-start: 24px;
     padding: 1% 0;
+
+    /* Spreads the bullets evenly when the card is taller than its text —
+       space-evenly, since space-between left a big hole between just two. */
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
 }
 
 .sectionBody li {
@@ -120,7 +137,8 @@
     flex: 1;
     
     border-radius: 0 32px 32px 0;
-    padding: 1% 2% 1% 10.5%;
+    /* + 24px for the bullet markers, which hang left of the text. */
+    padding: 1% 2% 1% calc(var(--orb-clearance) + 24px);
     background-color: var(--main-light);
     /* color: #88AA9C; */
     color: #648c7c;
@@ -140,7 +158,7 @@
 
     margin-top: -5%;
 
-    padding: 1.5% 6% 1% 3%;
+    padding: 1.5% var(--orb-clearance) 1% 3%;
 
     background-color: #FCD07D;
     color: var(--main-dark);
@@ -155,7 +173,10 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding-left: 10%;
+    /* .sectionLeft (55vw) overlaps this card's (55vw) top-left corner by
+       10vw; 3vw of that is this card's own left padding, so the title needs
+       the other 7vw plus a small gap to stay out from under it. */
+    padding-left: calc(7vw + 12px);
     min-height: fit-content;
 }
 
@@ -168,7 +189,6 @@
 } */
 
 .sectionRight .sectionBody {
-    padding-right: 7%;
     line-height: 1.6;
     /* padding-top: 1%; */
 }
@@ -176,6 +196,23 @@
 .sectionRight .roleInfo {
     margin-top: -0.5%;
     padding-left: 10%;
+}
+
+/* Between phones and laptops, the orb clearance above takes up too much of a
+   55vw card, so the cards widen and stack with a gap instead of overlapping
+   at the corner. */
+@media (min-width: 701px) and (max-width: 1100px) {
+    .section {
+        width: 80vw;
+    }
+
+    .sectionRight {
+        margin-top: 24px;
+    }
+
+    .sectionRight .titleSection {
+        padding-left: 10%;
+    }
 }
 
 @media (max-width: 700px) {
@@ -198,7 +235,7 @@
 
     .section {
         width: 100vw;
-        height: auto;
+        min-height: 0;
     }
 
     .sectionLeft,
@@ -227,6 +264,10 @@
 
     .sectionRight .sectionBody {
         padding-right: 0;
+    }
+
+    .sectionRight .titleSection {
+        padding-left: 10%;
     }
 
     .roleInfo {

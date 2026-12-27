@@ -485,28 +485,28 @@
     transform: translate(17vw, 2vh);
     opacity: 1;
     pointer-events: auto;
-    animation: move-red-orb 5s ease var(--delay-animation) 1 forwards, hide-red-orb 0.1s ease-out 6.5s 1 forwards;
+    animation: move-red-orb 5s ease-in-out var(--delay-animation) 1 forwards, hide-red-orb 0.1s ease-out 6s 1 forwards;
 }
 
 .yellowOrbIntro {
     transform: translate(-13.75vw, -2.5vh);
     opacity: 1;
     pointer-events: auto;
-    animation: move-yellow-orb 5s ease var(--delay-animation) 1 forwards, hide-yellow-orb 0.1s ease-out 6.5s 1 forwards;
+    animation: move-yellow-orb 5s ease-in-out var(--delay-animation) 1 forwards, hide-yellow-orb 0.1s ease-out 6s 1 forwards;
 }
 
 .greenOrbIntro {
     transform: translate(5.5vw, -8vh);
     opacity: 1;
     pointer-events: auto;
-    animation: move-green-orb 5s ease var(--delay-animation) 1 forwards, hide-green-orb 0.1s ease-out 6.5s 1 forwards;
+    animation: move-green-orb 5s ease-in-out var(--delay-animation) 1 forwards, hide-green-orb 0.1s ease-out 6s 1 forwards;
 }
 
 .blueOrbIntro {
     transform: translate(-8.25vw, -3vh);
     opacity: 1;
     pointer-events: auto;
-    animation: move-blue-orb 5s ease var(--delay-animation) 1 forwards, hide-blue-orb 0.1s ease-out 6.5s 1 forwards;
+    animation: move-blue-orb 5s ease-in-out var(--delay-animation) 1 forwards, hide-blue-orb 0.1s ease-out 6s 1 forwards;
 }
 
 /* Scales the orb down (or up) to end at exactly --slider-height tall — apply
@@ -518,12 +518,15 @@
     transform: scale(calc(var(--slider-height) / var(--orb-size)));
 }
 
+/* Slides each shadow back under its orb (0 0 offset) by the time the orb lands
+   at 5s, so it lines up with the slider fading in on top of it. drop-shadow(none)
+   isn't valid CSS — it was being dropped, leaving the offset shadow on. */
 @keyframes remove-red-orb-shadow {
     0%, 50% {
         filter: drop-shadow(-6px -5px #B4CAC1);
     }
     100% {
-        filter: drop-shadow(none);
+        filter: drop-shadow(0 0 #B4CAC1);
     }
 }
 @keyframes remove-yellow-orb-shadow {
@@ -531,7 +534,7 @@
         filter: drop-shadow(6px -4px #A9ACD6);
     }
     100% {
-        filter: drop-shadow(none);
+        filter: drop-shadow(0 0 #A9ACD6);
     }
 }
 @keyframes remove-green-orb-shadow {
@@ -539,7 +542,7 @@
         filter: drop-shadow(-7px 4px #FCD07D);
     }
     100% {
-        filter: drop-shadow(none);
+        filter: drop-shadow(0 0 #FCD07D);
     }
 }
 @keyframes remove-blue-orb-shadow {
@@ -547,7 +550,7 @@
         filter: drop-shadow(4px 6px #FFB2B3);
     }
     100% {
-        filter: drop-shadow(none);
+        filter: drop-shadow(0 0 #FFB2B3);
     }
 }
 
@@ -558,9 +561,8 @@
 
    The base classes below are already the correct settled look with no
    animation needed — the .orbShadow*Intro modifiers (added only when the
-   intro plays) layer the shadow-removal animation on top, which naturally
-   reverts back to this same base filter once it completes anyway (fill-mode:
-   backwards only affects the pre-start delay, not what happens after). */
+   intro plays) layer the shadow-removal animation on top and hold its end
+   state (fill-mode: both) until the orb is hidden. */
 .orbShadowRed {
     filter: drop-shadow(-6px -5px #B4CAC1);
 }
@@ -580,19 +582,65 @@
 /* Re-enabled at every width for now, same as the matching .*OrbIntro
    classes above — see that comment. */
 .orbShadowRedIntro {
-    animation: remove-red-orb-shadow 6s ease 1 backwards;
+    animation: remove-red-orb-shadow 5s ease-in-out 1 both;
 }
 
 .orbShadowYellowIntro {
-    animation: remove-yellow-orb-shadow 6s ease 1 backwards;
+    animation: remove-yellow-orb-shadow 5s ease-in-out 1 both;
 }
 
 .orbShadowGreenIntro {
-    animation: remove-green-orb-shadow 6s ease 1 backwards;
+    animation: remove-green-orb-shadow 5s ease-in-out 1 both;
 }
 
 .orbShadowBlueIntro {
-    animation: remove-blue-orb-shadow 6s ease 1 backwards;
+    animation: remove-blue-orb-shadow 5s ease-in-out 1 both;
+}
+
+/* INTRO ORB DETAILS — each slider's border and icon, fading in on the flying
+   orb (from takeoff to landing: 3.75s = 75% of move-*-orb's 5s) so it already
+   matches its slider when that fades in on top.
+   The border is a slightly larger circle behind the orb; 5% matches the
+   sliders' own stroke size (sliders.tsx). */
+.orbIntroBorder {
+    position: absolute;
+    inset: -5%;
+    border-radius: 50%;
+    animation: fade-in-orb-detail 3.75s ease-in-out var(--delay-animation) 1 both;
+}
+
+/* The icon starts centered and drifts to the closed slider's off-center spot
+   (.sliderIcon's margin-left in sliders.module.css, 20% / 40% on mobile). */
+.orbIntroIconLeft,
+.orbIntroIconRight {
+    --icon-shift: 20%;
+    animation: fade-in-orb-detail 3.75s ease-in-out var(--delay-animation) 1 both,
+        shift-orb-icon 3.75s ease-in-out var(--delay-animation) 1 both;
+}
+
+.orbIntroIconLeft {
+    --icon-start: calc(-1 * var(--icon-shift));
+}
+
+.orbIntroIconRight {
+    --icon-start: var(--icon-shift);
+}
+
+@keyframes fade-in-orb-detail {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+}
+
+@keyframes shift-orb-icon {
+    0% { transform: translateX(var(--icon-start)); }
+    100% { transform: translateX(0); }
+}
+
+@media (max-width: 700px) {
+    .orbIntroIconLeft,
+    .orbIntroIconRight {
+        --icon-shift: 40%;
+    }
 }
 
 /* Below this width, right/bottom-anchored orbs (yellow, blue) stop scaling in step
@@ -760,7 +808,9 @@
     flex-direction: column;
     align-items: center;
     /* justify-content: center; */
-    height: 100vh;
+    /* min-height (not height) — on short screens the name + subtitle can need
+       more than 100vh, and a fixed height let .overview cover the subtitle. */
+    min-height: 100vh;
 }
 
 .nameSection {
@@ -808,7 +858,8 @@
     display: flex;
     /* margin-top: clamp(24px, 2.5vw, 56px); */
     margin-top: 48px;
-    width: 30vw;
+    /* 500px floor keeps the subtitle on two lines on smaller laptops. */
+    width: max(30vw, 500px);
     min-height: fit-content;
 }
 
