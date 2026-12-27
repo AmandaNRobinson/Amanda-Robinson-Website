@@ -64,11 +64,38 @@
     /* min-height (not a hard height) — 81.5vh is the usual floor, but a long
        description (see .description below) can need more than that fits in;
        letting the row grow past it is what lets the whole box "expand" for
-       longer text instead of clipping it. */
-    min-height: 81.5vh;
+       longer text instead of clipping it.
+       The second value is the open panel's full height, spelled out so it
+       can transition: a closing project's content leaves the layout at once,
+       so without this the row would snap shorter when switching projects.
+       In order: .projectOpen's vertical padding, the title (38px at 1.45
+       line-height), .projectContent's margin-top, the preview, the gap, the
+       description (from projects.tsx), and .projectContent's
+       padding-bottom. Keep in sync if any of those change. */
+    min-height: max(81.5vh, calc(24px + 38px * 1.45 + 4px + var(--preview-height) + var(--content-gap) + var(--description-height) + 10px));
+    transition: min-height var(--transition-length);
     width: 75vw;
 
     --transition-length: 1s;
+    /* Inner width of the open panel: .projects' 75vw, .projectOpen's 12px
+       side padding and flex: 10, with every closed panel at flex: 1. The
+       second is the same while a closed panel is hovered (flex: 1.25), the
+       narrowest the open panel gets once it's open. */
+    --open-width: calc((75vw - 24px) * 10 / (9 + var(--panel-count)));
+    --open-width-hovered: calc((75vw - 24px) * 10 / (9.25 + var(--panel-count)));
+    /* The preview's width as a fraction of the open panel's inner width. */
+    --preview-share: 0.68;
+    --preview-height: calc(var(--open-width) * var(--preview-share) * 37 / 60);
+    /* Minimum space between the preview and the description. .expandToggle
+       hangs 14px into it. */
+    --content-gap: 26px;
+}
+
+/* Expanded preview: a larger share, plus .previewExpanded .preview's own
+   margin-top (2.5% of the open panel's inner width). */
+.projectsExpanded {
+    --preview-share: 0.955;
+    --preview-height: calc(var(--open-width) * (var(--preview-share) * 37 / 60 + 0.025));
 }
 
 .project {
@@ -101,6 +128,7 @@
 .projectTitle {
     font-family: var(--font-new-amsterdam);
     font-size: 38px;
+    line-height: 1.45;
     /* Explicit — ShopComp's title is an <h2> (Intervle/Heatmap's are <a>,
        already normal-weight by default), and h2's UA-default bold would
        otherwise change its appearance vs. its two siblings. */
@@ -131,13 +159,15 @@
     flex-direction: column;
     width: 100%;
     margin-top: 4px;
-    gap: 22px;
+    gap: var(--content-gap);
     align-items: center;
     /* height: 95% (of .project) removed along with .project's own height —
        see its comment. auto here just sizes to the real content (preview +
        description) instead of a fraction of a number that no longer exists. */
     height: auto;
-    transition: all var(--transition-length) 0.5s;
+    /* Only these two, not all: .projectOpen .projectContent's flex-grow has
+       to apply immediately, or the description box would drift down late. */
+    transition: opacity var(--transition-length) 0.5s, margin-top var(--transition-length) 0.5s;
 }
 
 .preview {
@@ -150,10 +180,11 @@
 }
 
 .previewMedia {
-    /* Positioning context for .interactiveHint below. */
-    position: relative;
-    width: 100%;
-    height: 100%;
+    /* Also the positioning context for .interactiveHint below. Absolute, so
+       the iframe's own height attribute can't stretch .preview past its
+       aspect ratio. */
+    position: absolute;
+    inset: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -206,7 +237,10 @@
     width: 92.5%;
     border-radius: 20px;
     padding: 12px;
-    margin-bottom: 6px;
+    /* Centers the box in the space between the preview and the bottom of the
+       panel (see .projectOpen .projectContent), so it grows both up and down. */
+    margin-top: auto;
+    margin-bottom: auto;
     /* height was a fixed 32% (of .projectContent) — capping every
        description to the same fraction regardless of how much text it
        actually had, which clipped the longer ones. projects.tsx now
@@ -240,10 +274,16 @@
 }
 
 .description p {
-    display: inline-block;
+    /* A fixed width, so the text never re-wraps while its panel animates and
+       projects.tsx can measure its height at any moment. It's the width
+       available while a closed panel is hovered (flex: 1.25, the narrowest
+       the open panel gets), so the text still fits then and only the spare
+       space on the right changes, never the left padding.
+       The rest is .description's 92.5% width and 12px side padding. Keep in
+       sync if those change. */
+    width: calc(var(--open-width-hovered) * 0.925 - 24px);
     opacity: 1;
-    /* font-size: 20px; */
-    transition: all var(--transition-length);
+    transition: opacity var(--transition-length);
 }
 
 .description a {
@@ -315,12 +355,20 @@
 
 .projectClosed .description p {
     opacity: 0;
-    font-size: 10px;
 }
 
 .projectOpen {
     flex: 10;
     padding: 12px;
+}
+
+/* Fills the rest of the panel, giving .description's auto margins space to
+   center it in. */
+.projectOpen .projectContent {
+    flex: 1 0 auto;
+    /* With .projectOpen's own 12px padding, leaves at least 22px below the
+       description. */
+    padding-bottom: 10px;
 }
 
 .openTitle {
@@ -333,16 +381,6 @@
     /* color: #B4CAC1; */
     color: #FFC7C7;
     cursor: pointer;
-}
-
-.intervle {
-    font-size: 24px;
-    line-height: 1.4;
-}
-
-.intervle img {
-    object-fit: cover;
-    transform: scale(1.1) translate(0, 3.5%);
 }
 
 /* .intervle .openTitle {
@@ -362,10 +400,14 @@
 } */
 
 .preview {
-    width: 600px;
-    height: 370px;
+    /* A share of the open panel, so it shrinks along with the panel while a
+       closed project is hovered. The floor is its size in that hovered state:
+       without it, opening a project would grow the preview from a sliver and
+       squeeze the embedded site through its phone layout on the way. */
+    width: max(100% * var(--preview-share), var(--open-width-hovered) * var(--preview-share));
+    aspect-ratio: 60 / 37;
     position: relative;
-    transition: width var(--transition-length), height var(--transition-length), margin-top var(--transition-length);
+    transition: width var(--transition-length), margin-top var(--transition-length);
     /* .preview is a flex item of .projectContent's column layout — without
        this, flexbox shrinks it below its specified height (on the main/
        vertical axis) whenever .projectContent doesn't have quite enough
@@ -394,9 +436,8 @@
 }
 
 .previewExpanded .preview {
+    /* Its larger size comes from .projectsExpanded's --preview-share. */
     margin-top: 2.5%;
-    width: 840px;
-    height: 518px;
 }
 
 .previewExpanded .webPreview {
@@ -446,6 +487,7 @@
     border-right: 5px solid transparent;
     border-top: 6px solid var(--main-light);
     transition: transform var(--transition-length);
+    margin-bottom: 2px;
 }
 
 .previewExpanded .expandToggle::after {
@@ -491,14 +533,24 @@
     zoom: 1;
 }
 
+.intervle {
+    font-size: 22px;
+    line-height: 1.6;
+}
+
+.intervle img {
+    object-fit: cover;
+    transform: scale(1.1) translate(0, 3.5%);
+}
+
 .heatmap {
-    font-size: 24px;
+    font-size: 22px;
     line-height: 1.6;
 }
 
 .production-manager {
     font-size: 20px;
-    line-height: 1.4;
+    line-height: 1.45;
 }
 
 
@@ -585,7 +637,8 @@
     }
 
     .preview {
-        width: 100%;
+        /* Matches .description's width, so their edges line up. */
+        width: 92.5%;
         height: auto;
         /* Same ratio as the desktop 600x370 fixed box, so the embedded
            iframe/video keeps its proportions once width goes fluid — same
@@ -615,6 +668,16 @@
         min-height: 110px;
     }
 
+    .projectContent {
+        /* No .expandToggle to clear on mobile. */
+        gap: 22px;
+    }
+
+    .description p {
+        /* Panels are stacked at full width here, so just fill the box. */
+        width: 100%;
+    }
+
     /* No room to expand a preview that's already full-width inside a
        vertical accordion panel, so the toggle (and the whole expanded-state
        concept) is dropped on mobile entirely. */
@@ -628,7 +691,7 @@
        without this the expanded desktop rules below would still apply and
        fight the mobile .preview/.description sizing above. */
     .previewExpanded .preview {
-        width: 100%;
+        width: 92.5%;
         height: auto;
         aspect-ratio: 60 / 37;
         margin-top: 0;

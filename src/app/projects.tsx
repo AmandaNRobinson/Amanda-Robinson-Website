@@ -90,7 +90,6 @@ export default function Projects() {
         if (activeProject != proj) {
             setActiveProject(proj)
             setPreviewExpanded(false)
-            setDescriptionHeight(DEFAULT_DESCRIPTION_HEIGHT)
         }
     }
 
@@ -125,115 +124,52 @@ export default function Projects() {
     // previous project was left in.
     const [previewExpanded, setPreviewExpanded] = useState(false)
 
-    // Each description's real content height, measured with JS — same
+    // The open description's real content height, measured with JS — same
     // technique as about.tsx's .preview / education.tsx's .courseDescription,
-    // both already in this codebase for the same reason: .description used
-    // to be a fixed 32% of .projectContent, which clipped whichever
-    // description didn't fit that one-size-fits-all fraction.
+    // because height: auto can't be transitioned but a px number can.
     //
-    // Only the ACTIVE project is measured (not all of them, despite all
-    // staying mounted) — a closed project's .project is a thin flex:1
-    // sliver, not the wide flex:10 an open one gets, so its .description
-    // would measure at that sliver's own narrow width. Text wraps into many
-    // more lines at that width, producing a scrollHeight wildly taller than
-    // what the same text actually needs once that project opens at full
-    // width — confirmed directly: measuring all of them up front on mount (the
-    // first version of this) left an opened project's box sized for its
-    // OWN closed-sliver-width wrapping, showing a huge empty gap below the
-    // real (much shorter, correctly-wrapped) text. Re-measuring specifically
-    // when a project BECOMES active, once it's actually rendered at its
-    // real open width, avoids that entirely — a still-closed project's own
-    // stale/wrong value never matters, since it stays invisible either way
-    // (clipped by its own closed ancestor, .projectClosed .projectContent's
-    // height:0 + overflow:hidden).
-    // Refs point at the inner <p> (the actual text), not the outer padded
-    // .description div — measuring the outer div itself is self-referential
-    // once it has an explicit height applied (which it always does, from the
-    // very first render on): scrollHeight on a box that's already tall
-    // enough to contain its content with room to spare just reports that
-    // box's OWN current height back, not the content's true minimum size, so
-    // a first wrong (inflated) measurement could never shrink back down on a
-    // later remeasure — confirmed directly, this was a second real bug on
-    // top of the narrow-sliver one above. The <p> itself never gets an
-    // explicit height set (only the outer div does), so its own scrollHeight
-    // always genuinely reflects its current content/width, with no such
-    // feedback loop.
+    // Refs point at the inner <p> (the actual text), not the outer
+    // .description div: the div has an explicit height applied, so its own
+    // scrollHeight could never report anything smaller than that.
     // Keyed by project key, filled in by each panel's callback ref.
     const descriptionTextRefs = useRef<Record<string, HTMLParagraphElement | null>>({})
     const setDescriptionTextRef = (proj: string) => (el: HTMLParagraphElement | null) => {
         descriptionTextRefs.current[proj] = el
     }
-    // A baseline height every description starts at, rather than jumping
-    // straight to its full measured height the instant a project opens (or
-    // the page loads) — reported as reading "really tall" right away with no
-    // sense of motion. Only one project is ever open/visible at a time, so
-    // one shared value (not one per project) is enough; only the ACTIVE
-    // project's own div ever has this applied in a way that's visible (see
-    // the JSX below).
-    const DEFAULT_DESCRIPTION_HEIGHT = 190
-    const [descriptionHeight, setDescriptionHeight] = useState(DEFAULT_DESCRIPTION_HEIGHT)
+    // Minimum box height, so a very short description still gets a
+    // reasonable-looking box. Closed projects also rest at this height, so opening one only ever grows its
+    // box from here to its own measured height, never shrinks it.
+    const MIN_DESCRIPTION_HEIGHT = 140
+    // Keyed by project key — one shared height would make a newly opened
+    // project start at the previous one's height.
+    const [descriptionHeights, setDescriptionHeights] = useState<Record<string, number>>({})
 
-    // descriptionHeight is reset to the baseline in changeActiveProject, in
-    // the same update that opens the new project, so the baseline is what
-    // gets painted first. The effect below only grows it later (deferred,
-    // see the timeout), which gives .description's height transition
-    // something to animate from. Applying the real (often taller) height in
-    // the same tick activeProject changed would make the very first frame
-    // already full height, with nothing to animate.
+    // Every <p> is always laid out at its final, fully open width (see
+    // .description p in the CSS), even while its panel is still a closed
+    // sliver or partway through opening. So its height is correct whenever
+    // it's measured, with no need to wait for the open animation to finish.
+    // The observer fires once on observe, then again whenever text re-wraps
+    // (window resize, fonts loading).
     useEffect(() => {
-        const el = descriptionTextRefs.current[activeProject]
-        if (!el) return
-        // .description's own 12px padding (all sides) isn't part of the <p>'s
-        // own scrollHeight, so it's added back here — same technique as
-        // education.tsx's own incomingRef/innerPadding measurement, for the
-        // same reason. max(...) with the baseline is what makes this only
-        // ever GROW past the default, never shrink below it, even for a
-        // short description that would technically fit smaller.
-        const measure = () => setDescriptionHeight(Math.max(DEFAULT_DESCRIPTION_HEIGHT, el.scrollHeight + 24))
-        // Deferred, not called synchronously here — measuring immediately
-        // would land the grown height right after the baseline, with no
-        // paint in between, so there'd be nothing to animate from.
-        //
-        // 1050ms (--transition-length's own 1s, plus a small buffer) — NOT
-        // a short delay like 50ms. .project's own width animates over that
-        // same 1s when a project opens (its flex:1 sliver growing to
-        // flex:10), and .description reflows continuously throughout that,
-        // same as any text box getting wider. A short delay fires while
-        // that's still very much in progress, measuring at whatever
-        // in-between (too-narrow) width happens to be current at that
-        // instant — confirmed directly this produces a genuinely wrong,
-        // inflated height (588px measured for a description that only
-        // actually needs ~217px once the panel is fully open) — and,
-        // confirmed just as directly, the ResizeObserver below does NOT
-        // reliably correct it afterward despite existing for exactly that
-        // purpose. Waiting out the width transition before ever measuring
-        // once sidesteps the race entirely, rather than trying to out-time
-        // or correct it after the fact. requestAnimationFrame looks like the
-        // more obvious "wait a beat" tool but was confirmed to be the wrong
-        // one instead: rAF callbacks are suspended for as long as a tab is
-        // backgrounded/hidden (true in real browsers generally, not just a
-        // testing quirk), which would leave this stuck at the default
-        // indefinitely if the page ever loads in a background tab; a
-        // setTimeout keeps firing regardless.
-        const timeoutId0 = window.setTimeout(measure, 1050)
-        window.addEventListener('resize', measure)
-        // Ongoing safety net for any LATER resize (e.g. the viewport itself
-        // resizing while a project is already open) — debounced the same way
-        // resume_pdf_viewer.tsx's own width-driven remeasure already is, so
-        // only the settled end-state of a resize actually sticks.
-        let timeoutId: number
         const observer = new ResizeObserver(() => {
-            clearTimeout(timeoutId)
-            timeoutId = window.setTimeout(measure, 150)
+            const measured: Record<string, number> = {}
+            for (const [key, el] of Object.entries(descriptionTextRefs.current)) {
+                // + 24 is .description's own 12px padding, top and bottom.
+                if (el) measured[key] = Math.max(MIN_DESCRIPTION_HEIGHT, el.scrollHeight + 24)
+            }
+            setDescriptionHeights(measured)
         })
-        observer.observe(el)
-        return () => {
-            clearTimeout(timeoutId0)
-            clearTimeout(timeoutId)
-            observer.disconnect()
-            window.removeEventListener('resize', measure)
+        for (const el of Object.values(descriptionTextRefs.current)) {
+            if (el) observer.observe(el)
         }
-    }, [activeProject])
+        return () => observer.disconnect()
+    }, [])
+
+    // The box height a project's description should have right now.
+    const descriptionHeight = (key: string) => {
+        if (previewExpanded) return 0
+        return activeProject === key ? descriptionHeights[key] ?? MIN_DESCRIPTION_HEIGHT : MIN_DESCRIPTION_HEIGHT
+    }
 
     const toggleExpandPreview = (e: React.MouseEvent) => {
         // Stops the click from also bubbling up to .project's own onClick —
@@ -380,7 +316,7 @@ export default function Projects() {
     )
 
     const renderDescription = (key: string, content: React.ReactNode, technologies: string) => (
-        <div className={styles.description} style={isMobile ? undefined : {height: previewExpanded ? '0px' : `${descriptionHeight}px`}}>
+        <div className={styles.description} style={isMobile ? undefined : {height: `${descriptionHeight(key)}px`}}>
             <p ref={setDescriptionTextRef(key)}>{content}<br/><i>Technologies: {technologies}</i></p>
         </div>
     )
@@ -466,7 +402,15 @@ export default function Projects() {
             <header>
                 <h1 className={styles.heading}>Projects</h1>
             </header>
-            <div className={styles.projects}>
+            <div
+                className={`${styles.projects} ${previewExpanded ? styles.projectsExpanded : ''}`}
+                style={{
+                    '--panel-count': PANEL_COUNT,
+                    // Never less than .description's own vertical padding,
+                    // which is still there while it's collapsed.
+                    '--description-height': `${Math.max(24, descriptionHeight(activeProject))}px`,
+                } as React.CSSProperties}
+            >
                 {SHOW_SHOPCOMP && renderShopComp()}
                 {projects.map((p, i) => renderProject(p, i + PROJECTS_START))}
             </div>
