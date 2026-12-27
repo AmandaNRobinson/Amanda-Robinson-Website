@@ -7,8 +7,8 @@ import { useIsMobile } from './use_is_mobile'
 
 // A project whose preview is a live site embedded in an <iframe> on desktop,
 // swapped for a static screenshot + "Open the live demo" link on mobile.
-// ShopComp (a <video> preview) doesn't fit this shape and stays hand-written
-// in the JSX below.
+// ShopComp (a <video> preview) doesn't fit this shape and has its own
+// renderShopComp below.
 interface project {
     key: string;                   // activeProject id + per-project CSS class (styles[key])
     title: string;                 // panel title, also its aria-label
@@ -44,8 +44,21 @@ const projects: project[] = [
         description: <>A <a href='https://patient-heatmap-public.vercel.app/' target="_blank" rel="noopener noreferrer">dynamic heatmap</a> representation of hospital outreach statistics based on a variety of data. This application was used by the South Florida Proton Therapy Institute to identify areas to prioritize outreach. This version is with fully generated sample data.</>,
         technologies: 'Typescript, React, Next.js, Leaflet, GeoJSON, Google Places API',
     },
+    {
+        key: 'production-manager',
+        title: 'Production Manager',
+        githubLink: 'https://github.com/AmandaNRobinson/production-manager-prototype',
+        liveUrl: 'https://production-manager-psi.vercel.app/',
+        iframeTitle: 'Production manager',
+        mobileImage: '/projects/production-manager.jpg',
+        mobileImageAlt: 'Screenshot of the Production Manager overview page for a production of Antigone, showing production documents and a to-do list',
+        description: <><a href='https://production-manager-psi.vercel.app/' target="_blank" rel="noopener noreferrer">Production Manager</a> is a web app that brings a theater production&#39;s calendar, tasks, documents, and borrowed items into one place, with views tailored to each person&#39;s role. I designed it because campus productions often communicate across Slack, Google Drive, and Outlook. I took it from wireframe to prototype for my Human-Computer Interaction course, running usability sessions with 6 students who have held production roles, and have since added a database, logins, and per-document access.</>,
+        technologies: 'Next.js, React, JavaScript, Supabase (PostgreSQL), Figma, Framer, Claude Code',
+    },
 ]
 
+// Set to false to remove ShopComp from the page.
+const SHOW_SHOPCOMP: boolean = false
 const SHOPCOMP_KEY = 'shopcomp'
 const SHOPCOMP_GITHUB_URL = 'https://github.com/AmandaNRobinson/ShopComp'
 
@@ -60,12 +73,13 @@ const ombreColor = (index: number, total: number) => {
     const pct = total > 1 ? (index / (total - 1)) * 100 : 0
     return `color-mix(in srgb, ${OMBRE_LIGHT}, ${OMBRE_DARK} ${pct}%)`
 }
-// ShopComp is panel 0; list projects follow it.
-const PANEL_COUNT = projects.length + 1
+// When shown, ShopComp is panel 0 and the list projects follow it.
+const PROJECTS_START = SHOW_SHOPCOMP ? 1 : 0
+const PANEL_COUNT = projects.length + PROJECTS_START
 
 export default function Projects() {
     const isMobile = useIsMobile()
-    const [activeProject, setActiveProject] = useState<string>('heatmap')
+    const [activeProject, setActiveProject] = useState<string>('production-manager')
 
     // The only place activeProject ever changes, so the per-project state
     // that has to start fresh for a newly opened project is reset right here,
@@ -328,7 +342,7 @@ export default function Projects() {
     }, [showInteractiveHint, activeProject])
 
     // Props shared by every panel's outer .project div and its title <a>,
-    // whether it comes from the projects list or is hand-written (ShopComp).
+    // whether it comes from the projects list or from renderShopComp.
     const panelProps = (key: string, title: string, index: number) => ({
         onClick: () => changeActiveProject(key),
         onKeyDown: handleProjectKeyDown(key),
@@ -413,6 +427,39 @@ export default function Projects() {
         </div>
     )
 
+    const renderShopComp = () => (
+        <div {...panelProps(SHOPCOMP_KEY, 'ShopComp', 0)}>
+            {renderTitle(SHOPCOMP_KEY, 'ShopComp', SHOPCOMP_GITHUB_URL)}
+            <div className={`${styles.projectContent} ${previewExpanded ? styles.previewExpanded : ''}`}>
+                <div className={styles.preview}>
+                    {/* No interactiveHint here — native <video controls>
+                        already makes this one obviously interactive,
+                        unlike the iframes. Not a dismiss trigger
+                        either: the hint is only ever about "is this
+                        iframe a live app," so only actually clicking
+                        into one of the iframes should clear it —
+                        interacting with this video shouldn't. */}
+                    <div className={styles.previewMedia}>
+                        {/* preload="none" — a plain <video> otherwise
+                            starts fetching (at least metadata, often
+                            more) as soon as it mounts, same as the
+                            iframes' unwanted eager-load problem,
+                            just lighter-weight. poster shows a real
+                            frame in its place until the user actually
+                            presses play. */}
+                        <video className={styles.webPreview} width='650' height='370' src='projects/shopcomp-functionality.mp4' poster="/projects/shopcomp-poster.jpg" preload="none" controls controlsList="nodownload" muted/>
+                    </div>
+                    {renderExpandToggle()}
+                </div>
+                {renderDescription(
+                    SHOPCOMP_KEY,
+                    'Shopcomp is a full-stack grocery comparison web app with an AWS backend, enabling users to upload/manage receipts, maintain shopping lists, and compute best-price options from historical purchase data using a MySQL relational schema. In my team, I was responsible for the shopping list and calculation functionality shown above for our Software Engineering final project. Additionally, I designed and refactored database schema and developed complex queries.',
+                    'Next.js, React, TypeScript, AWS Amplify/Cognito, AWS CDK, MySQL',
+                )}
+            </div>
+        </div>
+    )
+
     return (
         <div className={styles.page}>
             <TintedVector src="/masks/Red-Squiggles.svg" color='#FDBCBB' width='100vw' height='100vh' maskSize='80%' repeat className={styles.projectsBackground}/>
@@ -420,37 +467,8 @@ export default function Projects() {
                 <h1 className={styles.heading}>Projects</h1>
             </header>
             <div className={styles.projects}>
-                <div {...panelProps(SHOPCOMP_KEY, 'ShopComp', 0)}>
-                    {renderTitle(SHOPCOMP_KEY, 'ShopComp', SHOPCOMP_GITHUB_URL)}
-                    <div className={`${styles.projectContent} ${previewExpanded ? styles.previewExpanded : ''}`}>
-                        <div className={styles.preview}>
-                            {/* No interactiveHint here — native <video controls>
-                                already makes this one obviously interactive,
-                                unlike the iframes. Not a dismiss trigger
-                                either: the hint is only ever about "is this
-                                iframe a live app," so only actually clicking
-                                into one of the iframes should clear it —
-                                interacting with this video shouldn't. */}
-                            <div className={styles.previewMedia}>
-                                {/* preload="none" — a plain <video> otherwise
-                                    starts fetching (at least metadata, often
-                                    more) as soon as it mounts, same as the
-                                    iframes' unwanted eager-load problem,
-                                    just lighter-weight. poster shows a real
-                                    frame in its place until the user actually
-                                    presses play. */}
-                                <video className={styles.webPreview} width='650' height='370' src='projects/shopcomp-functionality.mp4' poster="/projects/shopcomp-poster.jpg" preload="none" controls controlsList="nodownload" muted/>
-                            </div>
-                            {renderExpandToggle()}
-                        </div>
-                        {renderDescription(
-                            SHOPCOMP_KEY,
-                            'Shopcomp is a full-stack grocery comparison web app with an AWS backend, enabling users to upload/manage receipts, maintain shopping lists, and compute best-price options from historical purchase data using a MySQL relational schema. In my team, I was responsible for the shopping list and calculation functionality shown above for our Software Engineering final project. Additionally, I designed and refactored database schema and developed complex queries.',
-                            'Next.js, React, TypeScript, AWS Amplify/Cognito, AWS CDK, MySQL',
-                        )}
-                    </div>
-                </div>
-                {projects.map((p, i) => renderProject(p, i + 1))}
+                {SHOW_SHOPCOMP && renderShopComp()}
+                {projects.map((p, i) => renderProject(p, i + PROJECTS_START))}
             </div>
         </div>
     )

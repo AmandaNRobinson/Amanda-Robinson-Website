@@ -496,6 +496,11 @@
     line-height: 1.6;
 }
 
+.production-manager {
+    font-size: 20px;
+    line-height: 1.4;
+}
+
 
 
 @media (max-width: 700px) {
