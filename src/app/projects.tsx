@@ -54,7 +54,7 @@ const projects: project[] = [
         iframeTitle: 'Production manager',
         mobileImage: '/projects/production-manager.jpg',
         mobileImageAlt: 'Screenshot of the Production Manager overview page for a production of Antigone, showing production documents and a to-do list',
-        description: <><a href='https://production-manager-psi.vercel.app/' target="_blank" rel="noopener noreferrer">Production Manager</a> is a web app that brings a theater production&#39;s calendar, tasks, documents, and borrowed items into one place, with views tailored to each person&#39;s role. I designed it because campus productions often communicate across Slack, Google Drive, and Outlook. I took it from wireframe to prototype for my Human-Computer Interaction course, running usability sessions with 6 students who have held production roles, and have since added a database, logins, and per-document access.</>,
+        description: <><a href='https://production-manager-psi.vercel.app/' target="_blank" rel="noopener noreferrer">Production Manager</a> is a web app that brings a theater production&#39;s calendar, tasks, documents, and borrowed items into one place, with views tailored to each person&#39;s role. Campus groups communicate over Slack, Google Drive, and Outlook, making documentation cumbersome. I took this from wireframe to prototype for my Human-Computer Interaction course, running usability sessions with 6 students who have held production roles, and have since added a database, logins, and per-document access.</>,
         technologies: 'Next.js, React, JavaScript, Supabase (PostgreSQL), Figma, Framer, Claude Code',
     },
 ]
