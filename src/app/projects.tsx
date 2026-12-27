@@ -1,5 +1,7 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { fas } from '@fortawesome/free-solid-svg-icons'
 
 import styles from './styles/projects.module.css'
 import { TintedVector } from './mask_functions'
@@ -363,6 +365,15 @@ export default function Projects() {
                             </>
                         )}
                     </div>
+                    {/* Outside .previewMedia so it never covers the embedded
+                        site's own top-right controls. Mobile already has
+                        "Open the live demo". */}
+                    {!isMobile && activeProject === p.key && (
+                        <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" className={styles.openSiteBadge} aria-label={`Open ${p.title} in a new tab`}>
+                            <span className={styles.openSiteLabel}>Open in<br/>new tab</span>
+                            <FontAwesomeIcon icon={fas.faArrowUpRightFromSquare} aria-hidden="true" />
+                        </a>
+                    )}
                     {renderExpandToggle()}
                 </div>
                 {renderDescription(p.key, p.description, p.technologies)}

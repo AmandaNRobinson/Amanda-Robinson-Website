@@ -84,7 +84,7 @@
     --open-width: calc((75vw - 24px) * 10 / (9 + var(--panel-count)));
     --open-width-hovered: calc((75vw - 24px) * 10 / (9.25 + var(--panel-count)));
     /* The preview's width as a fraction of the open panel's inner width. */
-    --preview-share: 0.68;
+    --preview-share: 0.685;
     --preview-height: calc(var(--open-width) * var(--preview-share) * 37 / 60);
     /* Minimum space between the preview and the description. .expandToggle
        hangs 14px into it. */
@@ -191,6 +191,9 @@
     overflow: hidden;
     border-radius: 20px;
     border: 5px solid #B4CAC1;
+    /* Same as the border, so the panel never shows through behind a site
+       that's still loading or resizing. */
+    background-color: #B4CAC1;
 }
 
 /* Hints that an iframe preview is the actual live site, not a static
@@ -230,6 +233,72 @@
    invisible once fully transparent. */
 .interactiveHintHidden {
     opacity: 0;
+}
+
+/* Icon flag that opens the full site in a new tab. Sticks out from the
+   preview's right edge, near the top, the same way .expandToggle hangs off
+   the bottom, so it doesn't cover the embedded site. Slides out like a pull
+   tab on hover, revealing its label. Not rendered on mobile. */
+.openSiteBadge {
+    --flag-width: 32px;
+    /* How far it sticks out: all but the part over the preview's 5px border. */
+    --flag-reach: calc(var(--flag-width) - 5px);
+    position: absolute;
+    top: 20px;
+    right: calc(-1 * var(--flag-reach));
+    width: var(--flag-width);
+    height: 34px;
+    /* Contents are pinned to the outer end and clipped at the inner one, so
+       the label emerges from behind the preview as the flag slides. */
+    padding-right: 7px;
+    overflow: hidden;
+    border-radius: 0 10px 10px 0;
+    /* Same pink as .description, with a darker --main-blue so the small label
+       stays readable on it. */
+    background-color: #fed2d2;
+    color: #464974;
+    font-size: 14px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    transition: right 500ms, width 500ms, padding-right 500ms, font-size 500ms;
+}
+
+.openSiteBadge > * {
+    flex-shrink: 0;
+}
+
+.openSiteLabel {
+    /* Also keeps the label fully clipped while the flag is at rest. */
+    margin-right: 8px;
+    font-family: var(--font-afacad-flux);
+    font-size: 13px;
+    line-height: 1.05;
+    font-weight: 600;
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* The expanded preview leaves only a thin strip beside it. */
+.previewExpanded .openSiteBadge {
+    --flag-width: 16px;
+    padding-right: 2px;
+    font-size: 10px;
+}
+
+.openSiteBadge:hover,
+.openSiteBadge:focus-visible {
+    --flag-width: 84px;
+}
+
+/* No room to slide outward here, so it opens inward over the preview. */
+.previewExpanded .openSiteBadge:hover,
+.previewExpanded .openSiteBadge:focus-visible {
+    --flag-width: 84px;
+    --flag-reach: 11px;
+    padding-right: 7px;
+    font-size: 14px;
 }
 
 .description {
@@ -500,6 +569,16 @@
     /* transform: scale(0.5); */
     zoom: 0.45;
     transition: zoom var(--transition-length)
+}
+
+/* Removes the browser's default inset border, and runs the site about 1px
+   under .previewMedia's border on every side (centered there, and clipped by
+   its overflow), so rounding never leaves a hairline gap between the two. */
+iframe.webPreview {
+    border: none;
+    flex-shrink: 0;
+    width: calc(100% + 4px);
+    height: calc(100% + 4px);
 }
 
 .shopcomp {
