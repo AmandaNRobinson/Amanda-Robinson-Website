@@ -564,61 +564,51 @@
 
     /* The 3-panel horizontal row (a thin sliver per closed panel, one
        expanding wide when open) only works with real horizontal space to
-       spare — at a 375px viewport, 75vw split flex:1/flex:1/flex:10 puts
-       closed panels at ~23px wide, unusable regardless of anything inside
-       them. Switching to a column reuses the exact same .project elements
-       and the same activeProject open/close click logic (no JS changes) —
-       flex:1 vs flex:10 just drives height instead of width now. */
+       spare — at a 375px viewport it puts closed panels at ~23px wide.
+       Here the same panels stack into a vertical accordion instead, with the
+       same activeProject open/close logic. */
     .projects {
         flex-direction: column;
         width: 90vw;
-        /* min-height (not a hard height) — same fix as the desktop .projects
-           rule above, and for the same reason: a fixed height caps the
-           column at 80vh regardless of how tall the open panel's real
-           content actually is, and — worse on mobile specifically — iOS
-           Safari computes vh units against the LARGEST possible viewport
-           (toolbars collapsed), not whatever's actually visible right now,
-           so 80vh there can be taller than the real visible space even
-           before accounting for content height. .projectOpen's own
-           min-height:fit-content below already makes the open panel grow to
-           fit; without also loosening the column's own fixed height, that
-           growth had nowhere to go — the excess either clipped or, since
-           .projects itself has no overflow:hidden of its own, silently
-           overflowed past its box with no layout effect on the footer
-           that follows, which is what let the footer visually land on top
-           of it: .page's own auto height was still measured off .projects'
-           fixed 80vh box, not its true overflowed extent. */
-        min-height: 80vh;
+        /* No floor: each panel is exactly as tall as its content, so the
+           slide below is the only thing changing any heights. */
+        min-height: 0;
+        /* .projectOpen's 12px side padding taken off the row's width. */
+        --open-width: calc(90vw - 24px);
+        --preview-height: calc(var(--open-width) * 0.925 * 37 / 60);
+        /* Smaller than desktop's: there's no .expandToggle to clear. */
+        --content-gap: 14px;
+    }
+
+    .project,
+    .projectClosed:hover {
+        /* Sized by content, not by a flex share of the column. */
+        flex: none;
     }
 
     .project {
-        /* height:100% was sizing the CROSS axis in row mode; in column mode
-           that's the MAIN axis, where an explicit height would override
-           flex:1/flex:10's own computed height entirely. auto lets
-           flex-grow drive it instead, same as .course did earlier in this
-           file's counterpart in education.module.css. */
-        height: auto;
         width: 100%;
-    }
-
-    .projectClosed {
-        /* Touch-target floor — a flex:1 share of the leftover space after
-           the open panel's flex:10 claims most of it can otherwise shrink
-           well below a comfortably tappable height. */
+        /* A comfortable tap target while closed. */
         min-height: 56px;
     }
 
-    .projectOpen {
-        /* flex:10 (grow:10, shrink:1, basis:0%) has no floor of its own —
-           combined with .project's own overflow:hidden (needed elsewhere,
-           see the base rule's comment) resetting its automatic minimum size
-           to 0 instead of its content's real height, the open panel could
-           end up shrunk shorter than its own description actually needs,
-           silently clipping the last line or two of text instead of wrapping
-           to a taller box. min-height: fit-content overrides that with "at
-           least as tall as this panel's own content," regardless of what
-           the flex algorithm would otherwise compute. */
-        min-height: fit-content;
+    /* Slides open vertically, where desktop slides open sideways. height: auto
+       can't be transitioned, so the open height is spelled out: the preview,
+       the gap, the description (measured in projects.tsx) and
+       padding-bottom. The content keeps its open width even while closed, so
+       nothing re-wraps or rescales as .project's padding animates and the
+       measurement is always right. */
+    .projectContent {
+        width: var(--open-width);
+        height: 0;
+        transition: height var(--transition-length), margin-top var(--transition-length), opacity var(--transition-length);
+    }
+
+    .projectOpen .projectContent {
+        flex: none;
+        height: calc(var(--preview-height) + var(--content-gap) + var(--own-description-height) + 10px);
+        /* The 10px is in the height above instead, so it slides too. */
+        padding-bottom: 0;
     }
 
     .projectClosed .projectTitle {
@@ -644,11 +634,6 @@
            iframe/video keeps its proportions once width goes fluid — same
            technique as about.module.css's .mainPhoto. */
         aspect-ratio: 60 / 37;
-        /* Desktop's flex-shrink:0 was there specifically to keep .preview
-           at its fixed px size regardless of available space; that's the
-           opposite of what's needed once it's a fluid, aspect-ratio-based
-           box that's SUPPOSED to shrink to fit. */
-        flex-shrink: 1;
     }
 
     .description {
@@ -656,21 +641,14 @@
            for a 600px-wide preview, too large once .preview shrinks to fit
            a phone screen. */
         font-size: 15px;
-        /* Desktop's height: 32% (a fixed fraction of .projectContent) is
-           content-agnostic — on a short mobile viewport that 32% can be
-           less than the actual description needs, and since this also has
-           overflow:hidden (see the base rule, needed for the expand/collapse
-           transition), the overflow just clips mid-sentence instead of
-           wrapping. auto + a floor lets it grow to fit whichever
-           description is longest, instead of every panel being capped to
-           whatever the shortest one happens to need. */
         height: auto;
-        min-height: 110px;
-    }
-
-    .projectContent {
-        /* No .expandToggle to clear on mobile. */
-        gap: 22px;
+        /* Same floor as MIN_DESCRIPTION_HEIGHT in projects.tsx. */
+        min-height: 140px;
+        /* Stays full size and pinned under the preview while the content
+           slides open over it. */
+        flex-shrink: 0;
+        margin-top: 0;
+        margin-bottom: 0;
     }
 
     .description p {
@@ -699,7 +677,7 @@
 
     .previewExpanded .description {
         height: auto;
-        min-height: 110px;
+        min-height: 140px;
         opacity: 1;
         pointer-events: auto;
     }

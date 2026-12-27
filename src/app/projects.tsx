@@ -171,6 +171,13 @@ export default function Projects() {
         return activeProject === key ? descriptionHeights[key] ?? MIN_DESCRIPTION_HEIGHT : MIN_DESCRIPTION_HEIGHT
     }
 
+    // A project's own full description height, open or not — mobile's slide-open
+    // animation needs it to know how tall the content will be (see
+    // .projectContent in the CSS's mobile section).
+    const contentStyle = (key: string) => ({
+        '--own-description-height': `${descriptionHeights[key] ?? MIN_DESCRIPTION_HEIGHT}px`,
+    } as React.CSSProperties)
+
     const toggleExpandPreview = (e: React.MouseEvent) => {
         // Stops the click from also bubbling up to .project's own onClick —
         // harmless today since changeActiveProject no-ops when the clicked
@@ -324,7 +331,7 @@ export default function Projects() {
     const renderProject = (p: project, index: number) => (
         <div key={p.key} {...panelProps(p.key, p.title, index)}>
             {renderTitle(p.key, p.title, p.githubLink)}
-            <div className={`${styles.projectContent} ${previewExpanded ? styles.previewExpanded : ''}`}>
+            <div className={`${styles.projectContent} ${previewExpanded ? styles.previewExpanded : ''}`} style={contentStyle(p.key)}>
                 <div className={styles.preview}>
                     <div className={styles.previewMedia} onMouseEnter={handlePreviewMouseEnter} onMouseLeave={handlePreviewMouseLeave}>
                         {/* These live apps (a keyboard-driven word game, a
@@ -366,7 +373,7 @@ export default function Projects() {
     const renderShopComp = () => (
         <div {...panelProps(SHOPCOMP_KEY, 'ShopComp', 0)}>
             {renderTitle(SHOPCOMP_KEY, 'ShopComp', SHOPCOMP_GITHUB_URL)}
-            <div className={`${styles.projectContent} ${previewExpanded ? styles.previewExpanded : ''}`}>
+            <div className={`${styles.projectContent} ${previewExpanded ? styles.previewExpanded : ''}`} style={contentStyle(SHOPCOMP_KEY)}>
                 <div className={styles.preview}>
                     {/* No interactiveHint here — native <video controls>
                         already makes this one obviously interactive,
