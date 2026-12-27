@@ -248,7 +248,8 @@
 }
 
 .projectTechnologies {
-    font-style: italic;
+    /* font-style: italic; */
+    font-weight: 450;
 }
 
 .courseDescriptionOpen {
