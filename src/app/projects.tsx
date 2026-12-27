@@ -81,7 +81,7 @@ const PANEL_COUNT = projects.length + PROJECTS_START
 
 export default function Projects() {
     const isMobile = useIsMobile()
-    const [activeProject, setActiveProject] = useState<string>('production-manager')
+    const [activeProject, setActiveProject] = useState<string>('heatmap')
 
     // The only place activeProject ever changes, so the per-project state
     // that has to start fresh for a newly opened project is reset right here,
