@@ -37,7 +37,7 @@ const projects: project[] = [
     },
     {
         key: 'heatmap',
-        title: 'Clinical Analysis',
+        title: 'Clinical Outreach',
         githubLink: 'https://github.com/AmandaNRobinson/outreach-heatmap',
         liveUrl: 'https://patient-heatmap-public.vercel.app/',
         iframeTitle: 'Hospital Outreach Heatmap',
