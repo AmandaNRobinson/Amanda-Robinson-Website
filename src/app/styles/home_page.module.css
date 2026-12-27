@@ -818,7 +818,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-top: 23.5vh;
+    margin-top: 23.25vh;
     /* Single source of truth for the text block's responsive width — .nameStack
        uses it directly, and the blob's width (set in home_page.tsx) derives from
        it too, so the two stay proportionally consistent at every viewport size
@@ -871,7 +871,7 @@
     /* font-size: clamp(24px, 2.5vw, 48px); */
     /* 30px (down from 36px) — keeps this subtitle a supporting line under
        the name, not competing with it for attention. */
-    font-size: 36px;
+    font-size: 33px;
 }
 
 @media (max-width: 700px) {
