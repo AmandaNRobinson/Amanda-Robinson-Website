@@ -263,7 +263,7 @@ export default function HomePage() {
                     </svg>
                 </div>
                 <div className={styles.subtitleSection}>
-                    <p className={styles.subtitle}>Building human-centered software where every piece&nbsp;fits</p>
+                    <p className={styles.subtitle}>Creative & practical software where every piece&nbsp;fits</p>
                 </div>
             </header>
             <OverviewSection/>
