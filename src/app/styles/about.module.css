@@ -401,7 +401,7 @@
     }
 
     .heading {
-        font-size: 38px;
+        font-size: 34px;
     }
 
     .upperSection {
@@ -425,6 +425,7 @@
     .mainDescription {
         flex: none;
         width: 100%;
+        font-size: 18px;
 
         text-align: center;
     }
@@ -435,6 +436,7 @@
         height: auto;
         width: 88vw;
         gap: 32px;
+        font-size: 18px;
     }
 
     .activities,
@@ -449,7 +451,14 @@
            of the desktop 75% (of .mainContent, itself already narrower on
            mobile). */
         width: 90%;
-        margin-top: -24px;
+        /* Cancels one of the two .mainContent gaps (36px) this sits between
+           while closed. */
+        margin: -18px 0;
+    }
+
+    /* Leaves 20px both above and below the open preview. */
+    .previewOpen {
+        margin: -16px 0;
     }
 
     .hobbyPreview {
@@ -464,6 +473,7 @@
         max-width: 100%;
         width: 100%;
         flex: none;
+        font-size: 16px;
     }
 
     .previewImg {
@@ -478,7 +488,7 @@
 
     .activityPreview {
         margin-left: 0;
-        font-size: 20px;
+        font-size: 16px;
     }
 
     .sectionTitle {
@@ -502,5 +512,31 @@
 
     .hobbies ul {
         line-height: 1.5;
+        padding-inline-start: 0;
+        text-align: center;
+        list-style-type: none;
+    }
+
+    /* No stars here: they looked out of place beside centered text.
+       (content overrides list-style-type, so it has to be cleared too.) */
+    .hobbies li::marker {
+        content: '';
+    }
+
+    .activityPreview li::marker {
+        font-size: 16px;
+    }
+
+    .caption {
+        font-size: 17px;
+    }
+
+    .sectionTitle {
+        font-size: 22px;
+    }
+
+    /* !important: TintedVector sets --mask-size inline. */
+    .aboutBackground {
+        --mask-size: 780px 392px !important;
     }
 }

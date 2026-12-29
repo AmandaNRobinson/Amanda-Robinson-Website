@@ -245,10 +245,48 @@
 }
 
 @media (max-width: 700px) {
-    /* 38px matches every other page's own mobile .heading override
+    /* The resume is shorter than a phone screen, so the desktop 100vh left
+       an empty stretch between it and the footer. */
+    .page {
+        min-height: 0;
+    }
+
+    /* Same size as the Projects page, which uses the same pattern.
+       !important: TintedVector sets --mask-size inline. */
+    .resumeBackground {
+        --mask-size: 115% !important;
+    }
+
+    /* Crops most of the PDF's own blank side margins so its text is larger
+       without widening .resume, which would put more of it under the
+       sliders. 1.08 matches MOBILE_PAGE_SCALE in resume_pdf_viewer.tsx. */
+    .pdfFrame {
+        overflow: hidden;
+    }
+
+    .pdfFrame canvas {
+        width: 108% !important;
+        margin-left: -4%;
+    }
+
+    .downloadButton {
+        width: 28px;
+        height: 28px;
+        font-size: 16px;
+        border-radius: 8px;
+    }
+
+    /* Keeps a comfortable tap target around the smaller button. */
+    .downloadButton::after {
+        content: '';
+        position: absolute;
+        inset: -6px;
+    }
+
+    /* 34px matches every other page's own mobile .heading override
        (about/education/experience/projects). */
     .heading {
-        font-size: 38px;
+        font-size: 34px;
     }
 
     /* .resume's desktop width — min(816px, 50%) — resolves to under 190px on
@@ -259,10 +297,12 @@
         width: 90vw;
         /* Hugs the PDF — at this width a page is far shorter than the desktop
            92.5vh, which left a long stretch of empty frame below it.
-           min-height is one letter-size page plus the 8px borders, so the
-           frame doesn't start collapsed and jump once the PDF loads. */
+           min-height is one letter-size page (drawn at 108%, see
+           .pdfFrame canvas below) plus the 4px borders, so the frame
+           doesn't start collapsed and jump once the PDF loads. */
         height: auto;
-        min-height: calc((90vw - 16px) * 11 / 8.5 + 16px);
+        min-height: calc((90vw - 8px) * 1.08 * 11 / 8.5 + 8px);
+        border-width: 4px;
     }
 
     /* .resumeExpanded's own desktop values — min(1200px, 85%) further capped

@@ -101,7 +101,7 @@
     .centerSection {
         height: auto;
         gap: 8px;
-        font-size: 22px;
+        font-size: 20px;
     }
 
     .pageLinks {
@@ -115,7 +115,7 @@
         align-items: center;
         gap: 16px;
         margin-top: 24px;
-        font-size: 20px;
+        font-size: 19px;
     }
 
     .leftSection,
@@ -128,5 +128,13 @@
         position: static;
         text-align: center;
         margin-top: 24px;
+        font-size: 15px;
+    }
+
+    /* !important: TintedVector sets both inline. Repeats vertically too,
+       because the mobile footer is taller than one tile. */
+    .footerBackground {
+        --mask-size: 510px 510px !important;
+        --mask-repeat: repeat !important;
     }
 }

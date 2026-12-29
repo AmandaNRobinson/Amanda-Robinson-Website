@@ -4,13 +4,20 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Document, Page, pdfjs } from 'react-pdf'
 
 import styles from './styles/resume.module.css'
+import { useIsMobile } from './use_is_mobile'
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
     'pdfjs-dist/build/pdf.worker.min.mjs',
     import.meta.url,
 ).toString()
 
+// On mobile the page is drawn wider than its frame to crop the PDF's blank
+// side margins (see .pdfFrame canvas in resume.module.css). Rendering at that
+// same scale keeps the text sharp.
+const MOBILE_PAGE_SCALE = 1.08
+
 export default function ResumePdfViewer() {
+    const isMobile = useIsMobile()
     const containerRef = useRef<HTMLDivElement>(null)
     const [pageWidth, setPageWidth] = useState(0)
     const [numPages, setNumPages] = useState(0)
@@ -86,7 +93,7 @@ export default function ResumePdfViewer() {
                         <Page
                             key={i}
                             pageNumber={i + 1}
-                            width={pageWidth}
+                            width={isMobile ? pageWidth * MOBILE_PAGE_SCALE : pageWidth}
                             renderTextLayer={false}
                             renderAnnotationLayer={false}
                             // Was capped at 1.5 (down from react-pdf's own

@@ -402,7 +402,7 @@
 
 @media (max-width: 700px) {
     .heading {
-        --idiqlat-equivalent-size: 38px;
+        --idiqlat-equivalent-size: 34px;
     }
 
     .subHeading {
@@ -415,7 +415,10 @@
 
     .overview {
         max-width: 80vw;
-        font-size: 22px;
+        /* Narrower sides than the 960px rule, so the school name fits on one
+           line at 375px. */
+        padding: 24px 20px;
+        font-size: 20px;
         gap: 4px;
     }
 
@@ -451,7 +454,8 @@
         height: auto;
         min-height: 90px;
         padding: 12px;
-        font-size: 18px;
+        border-radius: 24px;
+        font-size: 17px;
     }
 
     .courseDescription {
@@ -459,7 +463,7 @@
     }
 
     .courseDescriptionInner {
-        font-size: 18px;
+        font-size: 15px;
         padding: 10px 14px;
     }
 
@@ -471,6 +475,19 @@
         left: 14px;
         right: 14px;
     }
+
+    .projectTitle {
+        font-size: 17px;
+    }
+
+    .projectDetails li::marker {
+        font-size: 14px;
+    }
+
+    /* !important: TintedVector sets --mask-size inline. */
+    .educationBackground {
+        --mask-size: 100% !important;
+    }
 }
 
 /* Only iPhone SE-class widths (~320-374px) can't comfortably fit two 140px
@@ -480,12 +497,12 @@
 @media (max-width: 420px) {
     .overview {
         max-width: 80vw;
-        font-size: 20px;
         gap: 4px;
     }
 
     .course {
-        width: 128px;
+        width: 132px;
+        padding: 12px 8px;
     }
 
     .relevantCourses .row {

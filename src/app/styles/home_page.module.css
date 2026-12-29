@@ -891,10 +891,16 @@
     .subtitleSection {
         /* 90vw — wide enough to keep the tagline on two lines at 375px. */
         width: 90vw;
+        justify-content: center;
     }
 
     .subtitle {
-        font-size: 22px;
+        /* Scales with the screen like the name does, so the two stay in
+           proportion. */
+        font-size: min(5vw, 30px);
+        /* Wide enough for "Creative & practical software" but not the next
+           word, so it always breaks there, into two lines. */
+        max-width: 16em;
     }
 
     /* .overview is normally forced to fit exactly one 100vh via
@@ -932,7 +938,8 @@
            nothing left to apply to. */
         position: static;
         transform: none;
-        gap: 32px;
+        /* Matches .lowerSection's gap, so all three blocks are evenly spaced. */
+        gap: 24px;
     }
 
     .overviewBackground {
@@ -964,6 +971,8 @@
         left: 0 !important;
         width: 100% !important;
         height: var(--overview-real-height, 100vh) !important;
+        /* Set per pattern in home_page.tsx. */
+        --mask-size: var(--mobile-mask-size) !important;
     }
 
     .upperSection {
@@ -985,7 +994,7 @@
            overlapping on that side — no longer needed once it sits above
            instead. */
         padding: 6% 8%;
-        font-size: 22px;
+        font-size: 18px;
 
         text-align: center;
     }
@@ -1037,6 +1046,21 @@
        .courseDescriptionInner, projects' .description) — .bodyText was the
        one left at its full desktop 26px here. */
     .bodyText {
-        font-size: 20px;
+        font-size: 17px;
+    }
+
+    /* Scaled rather than given a bigger font-size, so the spacing between
+       the two lines grows with the letters. */
+    .nameStack {
+        transform: scale(1.3);
+    }
+
+    .blobMask {
+        transform: translate(-50%, -50%) scale(1.1);
+    }
+
+    /* !important: TintedVector sets --mask-size inline. */
+    .homeBackground {
+        --mask-size: 510px 510px !important;
     }
 }

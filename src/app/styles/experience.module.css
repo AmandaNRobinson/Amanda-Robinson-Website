@@ -217,7 +217,7 @@
 
 @media (max-width: 700px) {
     .heading {
-        font-size: 38px;
+        font-size: 34px;
     }
 
     .mainBody {
@@ -234,7 +234,7 @@
     }
 
     .section {
-        width: 100vw;
+        width: 90vw;
         min-height: 0;
     }
 
@@ -242,10 +242,9 @@
     .sectionRight {
         /* .sfpti1/.sfpti2's top:0/bottom:0 become automatic no-ops once
            position is static — no need to override those classes
-           separately. Keeping width: 100vw above (not narrower)
-           deliberately preserves the left-bleed/right-bleed look: each
-           card still spans edge-to-edge with a square corner on its
-           bleed side and the asymmetric border-radius unchanged. */
+           separately. Each card still bleeds off its own side of the
+           screen, with the 90vw width above leaving the opposite edge
+           clear. */
         position: static;
     }
 
@@ -254,12 +253,14 @@
         /* .sectionBody's own text has no font-size of its own — it inherits
            whatever's set here — so this is what actually shrinks it, not a
            separate .sectionBody override. */
-        font-size: 20px;
+        font-size: 17px;
     }
 
     .sectionRight {
+        /* Clears desktop's -5% overlap, so .mainBody's gap shows in full. */
+        margin-top: 0;
         padding: 20px 8vw 24px 6vw;
-        font-size: 21px;
+        font-size: 17px;
     }
 
     .sectionRight .sectionBody {
@@ -271,18 +272,23 @@
     }
 
     .roleInfo {
-        font-size: 16px;
+        font-size: 15px;
     }
 
     .employer {
-        font-size: 20px;
+        font-size: 18px;
     }
 
     .projectName {
-        font-size: 22px;
+        font-size: 19px;
     }
 
     .sectionBody li::marker {
-        font-size: 18px;
+        font-size: 15px;
+    }
+
+    /* !important: TintedVector sets --mask-size inline. */
+    .experienceBackground {
+        --mask-size: 95% !important;
     }
 }

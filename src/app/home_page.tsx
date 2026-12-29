@@ -65,11 +65,13 @@ function useMeasuredHeight<T extends HTMLElement>(cssVar: string) {
     return ref
 }
 
-const overviewBackgrounds: {src: string, maskSize: string}[] = [
-        { src: "/masks/Green-Memphis.svg", maskSize: "60%" },
-        { src: "/masks/Red-Squiggles.svg", maskSize: "75%" },
-        { src: "/masks/Yellow-Memphis.svg", maskSize: "80%" },
-        { src: "/masks/Blue-Squiggles.svg", maskSize: "45%" }
+// Each mobileMaskSize matches the mobile --mask-size of the page that uses the
+// same pattern (experience, projects, about, education, in that order).
+const overviewBackgrounds: {src: string, maskSize: string, mobileMaskSize: string}[] = [
+        { src: "/masks/Green-Memphis.svg", maskSize: "60%", mobileMaskSize: "95%" },
+        { src: "/masks/Red-Squiggles.svg", maskSize: "75%", mobileMaskSize: "115%" },
+        { src: "/masks/Yellow-Memphis.svg", maskSize: "80%", mobileMaskSize: "780px 392px" },
+        { src: "/masks/Blue-Squiggles.svg", maskSize: "45%", mobileMaskSize: "100%" }
     ]
 
 function OverviewSection() {
@@ -96,7 +98,7 @@ function OverviewSection() {
                 repeat tiles it instead of cropping a single oversized
                 instance — still zero gaps (repeat covers infinitely in both
                 directions), just a visibly smaller, calmer repeat. */}
-            <TintedVector src={overviewBackgrounds[background].src} color='#D4D5E9' width='100vw' height='calc(100vh + 36px)' maskSize={overviewBackgrounds[background].maskSize} repeat className={styles.overviewBackground}/>
+            <TintedVector src={overviewBackgrounds[background].src} color='#D4D5E9' width='100vw' height='calc(100vh + 36px)' maskSize={overviewBackgrounds[background].maskSize} repeat className={styles.overviewBackground} style={{'--mobile-mask-size': overviewBackgrounds[background].mobileMaskSize} as React.CSSProperties}/>
             <div className={styles.overviewContent} ref={contentRef}>
                 <div className={styles.upperSection}>
                     <div className={styles.blurb}>

@@ -118,7 +118,7 @@ const classes: course[] = [
                     technologies: "Usability Testing, User Interviews, Heuristic Evaluation, Wireframing, Prototyping, Figma, Framer, React/Next.js (AI-assisted), Claude Code"
                 } ]
         }, {
-            title: "Database Systems I", code: "CS3431",
+            title: "Database Systems\u00a0I", code: "CS3431",
             url: "https://www.wpi.edu/academics/calendar-courses/course-descriptions/3776/computer-science#CS-3431",
             description: "This course introduces the student to the design, use, and application of database management systems. Topics include the relational data model, relational query languages, design theory, and conceptual data design and modeling for relational database design. Techniques that provide for data independence and minimal redundancy will be discussed. Students will be expected to design and implement database system applications.",
             projects: [ {
@@ -131,7 +131,7 @@ const classes: course[] = [
                     technologies: "Relational Databases, UML Diagrams, PostgreSQL, SQL, Java, Python, PySide6, JSON"
                 } ]
         }, {
-            title: "Database Systems II", code: "CS4432",
+            title: "Database Systems\u00a0II", code: "CS4432",
             url: "https://www.wpi.edu/academics/calendar-courses/course-descriptions/3776/computer-science#CS-4432",
             description: "This course concentrates on the study of the internals of database management systems. Topics include principles and theories of physical storage management, advanced query languages, query processing and optimization, index structures for relational databases, transaction processing, concurrency control, distributed databases, and database recovery, security, client server and transaction processing systems. Students may be expected to design and implement software components that make up modern database systems.",
             projects: [ {

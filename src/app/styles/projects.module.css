@@ -636,9 +636,9 @@ iframe.webPreview {
 
 @media (max-width: 700px) {
     .heading {
-        /* Matches the ~38px mobile heading size used on about/experience/
+        /* Matches the 34px mobile heading size used on about/experience/
            education for visual consistency across pages. */
-        --idiqlat-equivalent-size: 38px;
+        --idiqlat-equivalent-size: 34px;
     }
 
     /* The 3-panel horizontal row (a thin sliver per closed panel, one
@@ -801,5 +801,10 @@ iframe.webPreview {
     .openLiveDemoButton:hover {
         filter: brightness(1.1);
         opacity: 1;
+    }
+
+    /* !important: TintedVector sets --mask-size inline. */
+    .projectsBackground {
+        --mask-size: 115% !important;
     }
 }
