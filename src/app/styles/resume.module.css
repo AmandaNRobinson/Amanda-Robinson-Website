@@ -257,6 +257,12 @@
        own main content boxes at this breakpoint. */
     .resume {
         width: 90vw;
+        /* Hugs the PDF — at this width a page is far shorter than the desktop
+           92.5vh, which left a long stretch of empty frame below it.
+           min-height is one letter-size page plus the 8px borders, so the
+           frame doesn't start collapsed and jump once the PDF loads. */
+        height: auto;
+        min-height: calc((90vw - 16px) * 11 / 8.5 + 16px);
     }
 
     /* .resumeExpanded's own desktop values — min(1200px, 85%) further capped

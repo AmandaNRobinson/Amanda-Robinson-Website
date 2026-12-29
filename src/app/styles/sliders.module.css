@@ -109,16 +109,12 @@
     transform: translate(-50%, -50%) scale(80%);
 }
 
-/* .sliderOpen (alongside :hover/:focus-visible) — a mouse gets the centered,
-   full-scale icon via real :hover, but touch has no hover at all; the
-   two-tap mobile flow (sliders.tsx's handleClick) uses .sliderOpen, a JS-
-   tracked class, to represent "opened by a first tap" instead. Without this
-   here, a slider a touch user just tapped open would sit fully slid into
-   view with its icon still stuck in the small, off-center "closed" position
-   — visually inconsistent with what hovering the same slider looks like on
-   desktop. */
-.slider:hover .orbWrapperRight .sliderIcon,
-.slider:focus-visible .orbWrapperRight .sliderIcon,
+/* Centered, full-scale icon while open. Keyed only to .sliderOpen, which
+   sliders.tsx sets for mouse hover, keyboard focus, tap and swipe alike, and
+   clears on navigation. Don't add :hover/:focus-visible here: both outlast a
+   navigation (iOS keeps :hover on the last thing tapped), which left the icon
+   centered on a closed slider — off-screen on mobile, so it looked like the
+   icon had disappeared. */
 .sliderOpen .orbWrapperRight .sliderIcon {
     margin-left: 0;
     transform: translate(-50%, -50%) scale(100%);
@@ -129,8 +125,6 @@
     transform: translate(-50%, -50%) scale(80%);
 }
 
-.slider:hover .orbWrapperLeft .sliderIcon,
-.slider:focus-visible .orbWrapperLeft .sliderIcon,
 .sliderOpen .orbWrapperLeft .sliderIcon {
     margin-left: 0;
     transform: translate(-50%, -50%) scale(100%);
@@ -138,7 +132,7 @@
 
 @media (max-width: 700px) {
     /* Closed-state icon shift only — the margin-left:0 centered/full-scale
-       rules above (hover/focus-visible/.sliderOpen) are untouched, since
+       rules above (.sliderOpen) are untouched, since
        those already read fine on mobile once actually opened; this is
        specifically about how much of the icon shows through the sliver
        while CLOSED. The desktop 20% shift only clears about 62% of the
@@ -326,9 +320,17 @@
    navigation, since it just reflects the cursor's literal position and a
    user's mouse is very likely still resting over the same spot right after
    clicking a slider to navigate. */
+.slideLeft,
+.slideRight {
+    /* How far past the screen edge a closed slider sits — see the mobile
+       override below. slider-bounce reads it too, so the bounce always
+       starts from the slider's real resting spot. */
+    --closed-inset: 0px;
+}
+
 .slideLeft {
     left: 0;
-    transform: translateX(-100%);
+    transform: translateX(calc(-100% - var(--closed-inset)));
     transition: all 550ms;
 }
 
@@ -338,7 +340,7 @@
 
 .slideRight {
     right: 0;
-    transform: translateX(100%);
+    transform: translateX(calc(100% + var(--closed-inset)));
     transition: all 550ms;
 }
 
@@ -364,12 +366,9 @@
        visible at all; 25px is a middle ground that still keeps clear of
        scrolled text while letting noticeably more of the orb poke back
        into view than that. */
-    .slideLeft {
-        transform: translateX(calc(-100% - 25px));
-    }
-
+    .slideLeft,
     .slideRight {
-        transform: translateX(calc(100% + 25px));
+        --closed-inset: 25px;
     }
 }
 
@@ -381,16 +380,16 @@
 
 @keyframes slider-bounce {
   0%, 50%, 100% {
-    transform: translateX(-100%);
+    transform: translateX(calc(-100% - var(--closed-inset)));
   }
   7.5% {
-    transform: translateX(-97.5%);
+    transform: translateX(calc(-97.5% - var(--closed-inset)));
   }
   15% {
-    transform: translateX(-100%);
+    transform: translateX(calc(-100% - var(--closed-inset)));
   }
   30% {
-    transform: translateX(-95%);
+    transform: translateX(calc(-95% - var(--closed-inset)));
   }
 }
 

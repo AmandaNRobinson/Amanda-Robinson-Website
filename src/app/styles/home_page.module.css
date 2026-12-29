@@ -258,8 +258,10 @@
        the intro plays, and the orbs fade to opacity: 0 (and pointer-events:
        none, already set below) well before scrolling would ever matter. */
     position: fixed;
-    width: 100vw;
-    height: 100vh;
+    /* inset (not 100vw/100vh) — on iOS Safari 100vh includes the area behind
+       the toolbar, but the sliders' own bottom offset doesn't, so the bottom
+       two orbs were landing a toolbar's height below their sliders. */
+    inset: 0;
     pointer-events: none;
     --delay-animation: 1.25s;
     z-index: 1;
@@ -887,11 +889,12 @@
        too narrow for "Builder of effective and unique software", causing
        severe wrapping. */
     .subtitleSection {
-        width: 85vw;
+        /* 90vw — wide enough to keep the tagline on two lines at 375px. */
+        width: 90vw;
     }
 
     .subtitle {
-        font-size: 28px;
+        font-size: 22px;
     }
 
     /* .overview is normally forced to fit exactly one 100vh via
